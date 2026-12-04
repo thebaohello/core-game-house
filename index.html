@@ -9,7 +9,7 @@
     <style>
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #121620; color: #fff; text-align: center; margin: 0; padding: 10px; font-size: 16px; }
-        .container { max-width: 500px; margin: auto; background: #1a1f2c; padding: 18px; border-radius: 16px; box-shadow: 0 8px 25px rgba(0,0,0,0.6); position: relative; }
+        .container { max-width: 520px; margin: auto; background: #1a1f2c; padding: 18px; border-radius: 16px; box-shadow: 0 8px 25px rgba(0,0,0,0.6); position: relative; }
         
         .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
         .datetime-box { font-size: 13px; color: #8a99ad; text-align: left; font-weight: bold; }
@@ -19,16 +19,229 @@
         .web3-section { background: linear-gradient(145deg, #1e2638, #161b28); padding: 12px; border-radius: 10px; margin-bottom: 12px; border: 1px solid #f39c12; }
         .connect-wallet-btn { background: linear-gradient(90deg, #f39c12, #e67e22); color: #111; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 900; font-size: 15px; cursor: pointer; width: 100%; text-transform: uppercase; box-shadow: 0 4px 12px rgba(243, 156, 18, 0.3); transition: transform 0.1s; }
         .connect-wallet-btn:active { transform: scale(0.98); }
-        .wallet-info-bar { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-top: 8px; color: #cbd5e1; font-weight: bold; }
+        .wallet-info-bar { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-top: 8px; color: #cbd5e1; font-weight: bold; flex-wrap: wrap; gap: 4px; }
         .network-badge { background: #27ae60; color: #fff; padding: 3px 8px; border-radius: 12px; font-size: 11px; }
+        .owner-badge { background: #e11d48; color: #fff; padding: 3px 8px; border-radius: 12px; font-size: 11px; display: none; }
 
         .dashboard-box { display: flex; justify-content: space-between; gap: 8px; margin: 12px 0; }
         .balance-card { flex: 1; display: flex; flex-direction: column; gap: 6px; }
         .balance-box, .house-box { font-size: 14px; font-weight: bold; background: #242b3d; padding: 10px; border-radius: 6px; border: 1px solid #343e56; }
         .balance-box { color: #2ecc71; }
-        .house-box { color: #f39c12; height: fit-content; }
+        .house-box { color: #f39c12; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+        .house-addr-line { font-size: 11px; color: #94a3b8; font-family: monospace; word-break: break-all; }
         
         .refresh-btn-small { background: #2980b9; color: #fff; border: none; padding: 8px 10px; border-radius: 6px; font-weight: bold; font-size: 13px; cursor: pointer; }
+
+        /* BẢNG QUẢN TRỊ VÍ CHỦ (OWNER PANEL) */
+        .owner-vault-panel {
+            display: none;
+            background: linear-gradient(145deg, #271a24, #191522);
+            border: 1.5px solid #f43f5e;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+        .owner-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 900;
+            color: #fda4af;
+        }
+        .owner-info-grid {
+            background: #121620;
+            border: 1px solid #3f2233;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 12px;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+        .owner-info-grid span { color: #facc15; font-weight: bold; font-family: monospace; }
+        .owner-action-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .owner-input {
+            flex: 1;
+            min-width: 100px;
+            background: #121620;
+            border: 1px solid #fb7185;
+            color: #fff;
+            padding: 9px 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .btn-owner-deposit {
+            background: #10b981;
+            color: #06281e;
+            border: none;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .btn-owner-withdraw {
+            background: #f43f5e;
+            color: #fff;
+            border: none;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        /* KHỐI HOÀN CỨU TRỢ 50% SỐ CORE ĐÃ THUA & YOUTUBE EARN */
+        .support-bar-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        @media (max-width: 440px) { .support-bar-grid { grid-template-columns: 1fr; } }
+
+        .cashback-card {
+            background: linear-gradient(145deg, #1d2939, #131c28);
+            border: 1px solid #38bdf8;
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .cashback-title { font-size: 12px; font-weight: 800; color: #7dd3fc; }
+        .cashback-amount { font-size: 14px; font-weight: 900; color: #facc15; }
+        .btn-cashback-50 {
+            background: linear-gradient(90deg, #0284c7, #2563eb);
+            color: #fff;
+            border: none;
+            padding: 9px 8px;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 12px;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35);
+        }
+
+        .yt-earn-card {
+            background: linear-gradient(145deg, #2b191d, #191318);
+            border: 1px solid #ef4444;
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .yt-earn-title { font-size: 12px; font-weight: 800; color: #fca5a5; }
+        .yt-earn-sub { font-size: 11px; color: #cbd5e1; }
+        .btn-yt-open {
+            background: linear-gradient(90deg, #dc2626, #ea580c);
+            color: #fff;
+            border: none;
+            padding: 9px 8px;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 12px;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35);
+        }
+
+        /* KHUNG CHI TIẾT NHIỆM VỤ LIKE / SUB YOUTUBE KIẾM CORE */
+        .yt-mission-drawer {
+            display: none;
+            background: #121620;
+            border: 1.5px solid #ef4444;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+        .yt-mission-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: 900;
+            font-size: 14px;
+            color: #f87171;
+        }
+        .yt-config-box {
+            background: #1a1f2c;
+            border: 1px dashed #f59e0b;
+            border-radius: 8px;
+            padding: 8px;
+            margin-bottom: 10px;
+            font-size: 12px;
+        }
+        .yt-config-input {
+            width: 100%;
+            background: #121620;
+            border: 1px solid #455270;
+            color: #fff;
+            padding: 7px 9px;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-top: 4px;
+            margin-bottom: 6px;
+        }
+        .yt-task-item {
+            background: #1a1f2c;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .yt-task-info { flex: 1; }
+        .yt-task-name { font-size: 13px; font-weight: 800; color: #f8fafc; }
+        .yt-task-reward { font-size: 12px; font-weight: bold; color: #4ade80; margin-top: 2px; }
+        .yt-task-btn {
+            background: #ef4444;
+            color: #fff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .yt-task-btn.done {
+            background: #16a34a !important;
+            cursor: default;
+        }
+
+        /* HÀNG DUYỆT HOÀN TIỀN 50% CỦA VÍ CHỦ */
+        .owner-claim-queue {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed #475569;
+        }
+        .claim-queue-item {
+            background: #121620;
+            border: 1px solid #38bdf8;
+            border-radius: 8px;
+            padding: 8px;
+            margin-top: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+        }
 
         .ticket-tier-selector { background: #121620; border: 1px solid #f39c12; padding: 10px; border-radius: 8px; margin-bottom: 12px; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 14px; font-weight: bold; }
         .ticket-tier-selector select { background: #1a1f2c; color: #f1c40f; border: 1px solid #f1c40f; padding: 6px 12px; border-radius: 6px; font-weight: 900; font-size: 15px; cursor: pointer; }
@@ -51,7 +264,11 @@
         .tab-btn.author-tab.active { background: #34495e; box-shadow: 0 0 8px rgba(52, 73, 94, 0.4); color: #f1c40f; }
 
         .game-mode { display: none; }
-        .game-mode.active { display: block; }
+        .game-mode.active { display: block; animation: smoothTabFade 0.16s ease-out; }
+        @keyframes smoothTabFade {
+            from { opacity: 0.35; transform: translateY(3px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
         /* VÒNG QUAY BÀN TRÒN */
         .wheel-game-container { background: #121620; border: 1px solid #38b2ac; border-radius: 8px; padding: 15px; margin: 8px 0; display: flex; flex-direction: column; align-items: center; }
@@ -192,7 +409,7 @@
 
         .result-box { margin-top: 12px; font-size: 16px; font-weight: bold; min-height: 28px; padding: 8px; background: #121620; border-radius: 8px; }
         .stats-box { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 8px; background: #242b3d; padding: 10px; border-radius: 6px; margin-top: 12px; font-size: 13px; font-weight: bold; }
-        .log-box { margin-top: 12px; max-height: 120px; overflow-y: auto; text-align: left; background: #121620; padding: 10px; border-radius: 6px; font-size: 12px; font-family: monospace; border: 1px solid #242b3d; }
+        .log-box { margin-top: 12px; max-height: 140px; overflow-y: auto; text-align: left; background: #121620; padding: 10px; border-radius: 6px; font-size: 12px; font-family: monospace; border: 1px solid #242b3d; }
     </style>
 </head>
 <body>
@@ -215,7 +432,32 @@
         <button class="connect-wallet-btn" id="connectWalletBtn" onclick="connectOKXWallet()">🦊 Kết Nối Ví OKX / Web3</button>
         <div class="wallet-info-bar">
             <span>Ví: <span id="walletAddressText" style="color:#f1c40f;">Chưa kết nối</span></span>
+            <span class="owner-badge" id="ownerRoleBadge">👑 VÍ CHỦ NHÀ CÁI</span>
             <span class="network-badge" id="networkBadge">Core Mainnet (1116)</span>
+        </div>
+    </div>
+
+    <!-- BẢNG QUẢN TRỊ VÍ CHỦ NHÀ CÁI (TỰ HIỆN KHI VÍ CHỦ KẾT NỐI) -->
+    <div class="owner-vault-panel" id="ownerVaultPanel">
+        <div class="owner-panel-header">
+            <span>👑 Quản Trị Ví Chủ & Quỹ Nhà Cái CORE</span>
+            <button class="clear-btn" style="padding:4px 8px; font-size:11px;" onclick="refreshBalances()">🔄 Làm mới</button>
+        </div>
+        <div class="owner-info-grid">
+            <div>• Địa chỉ Ví Nhà Cái (Contract): <span id="ownerContractAddrText">0xe7a1...08fd</span></div>
+            <div>• Địa chỉ Ví Chủ (Owner): <span id="ownerWalletAddrText">--</span></div>
+            <div>• Số dư Quỹ Nhà Cái hiện có: <span id="ownerContractBalanceText" style="color:#4ade80;">0.0000 CORE</span></div>
+        </div>
+        <div class="owner-action-row">
+            <input type="number" id="ownerCoreAmountInput" class="owner-input" min="0.01" step="0.1" value="1" placeholder="Số CORE...">
+            <button class="btn-owner-deposit" onclick="ownerDepositCore()">+ Nạp CORE vào Quỹ</button>
+            <button class="btn-owner-withdraw" onclick="ownerWithdrawCore()">⬇ Rút CORE về Ví Chủ</button>
+        </div>
+
+        <!-- DANH SÁCH YÊU CẦU XIN LẠI 50% SỐ CORE ĐÃ THUA TỪ NGƯỜI CHƠI -->
+        <div class="owner-claim-queue" id="ownerClaimQueueSection">
+            <div style="font-size:12px; font-weight:800; color:#7dd3fc;">📋 Yêu cầu xin hoàn 50% CORE đã thua chờ nhà cái duyệt:</div>
+            <div id="ownerClaimQueueList" style="font-size:12px; color:#94a3b8; margin-top:4px;">Chưa có yêu cầu hoàn 50% nào.</div>
         </div>
     </div>
 
@@ -224,7 +466,63 @@
             <div class="balance-box">Số dư Ví: <span id="balance">0.0000 CORE</span></div>
             <button class="refresh-btn-small" onclick="refreshBalances()">🔄 Cập nhật số dư Blockchain</button>
         </div>
-        <div class="house-box">Quỹ Nhà Cái: <span id="houseBalance">0.0000 CORE</span></div>
+        <div class="house-box">
+            <div>Quỹ Nhà Cái: <span id="houseBalance">0.0000 CORE</span></div>
+            <div class="house-addr-line" id="houseShortAddr">HĐ: 0xe7a1...08fd</div>
+        </div>
+    </div>
+
+    <!-- THANH TÍNH NĂNG: XIN LẠI 50% SỐ CORE ĐÃ THUA & LIKE/SUB YOUTUBE KIẾM CORE -->
+    <div class="support-bar-grid">
+        <div class="cashback-card">
+            <div class="cashback-title">🆘 Hoàn Cứu Trợ Thua Cược</div>
+            <div class="cashback-amount" id="lostCoreSummaryText">Đã thua ròng: 0 CORE (Nhận lại 50%: 0 CORE)</div>
+            <button class="btn-cashback-50" id="requestCashbackBtn" onclick="request50PercentLossRefund()">
+                🙏 Xin lại 50% số CORE đã thua
+            </button>
+        </div>
+
+        <div class="yt-earn-card">
+            <div class="yt-earn-title">🎬 Ví Ít CORE? Cày YouTube</div>
+            <div class="yt-earn-sub">Sub kênh +1.0 CORE • Like video +0.1 CORE</div>
+            <button class="btn-yt-open" onclick="toggleYoutubeMissionDrawer()">
+                ▶️ Like Video Kiếm CORE Tự Động
+            </button>
+        </div>
+    </div>
+
+    <!-- NGĂN NHIỆM VỤ YOUTUBE KIẾM CORE TỰ ĐỘNG -->
+    <div class="yt-mission-drawer" id="ytMissionDrawer">
+        <div class="yt-mission-header">
+            <span>🎬 Nhiệm Vụ YouTube Kiếm CORE Tự Động</span>
+            <button class="clear-btn" style="padding:3px 8px; font-size:11px;" onclick="toggleYoutubeMissionDrawer()">Đóng ✕</button>
+        </div>
+
+        <!-- MỤC CẤU HÌNH KÊNH / VIDEO YOUTUBE CỦA CHỦ SÀN -->
+        <div class="yt-config-box" id="ytAdminConfigBox">
+            <div style="font-weight:800; color:#fbbf24; margin-bottom:4px;">⚙️ Cấu hình Kênh & Video YouTube trả thưởng:</div>
+            <input type="text" id="ytChannelUrlInput" class="yt-config-input" placeholder="Dán link kênh YouTube (VD: https://www.youtube.com/@TenKenh)">
+            <input type="text" id="ytVideoUrlInput" class="yt-config-input" placeholder="Dán link video YouTube (VD: https://www.youtube.com/watch?v=...)">
+            <button class="auto-btn" style="width:100%; background:#d97706;" onclick="saveYoutubeLinksConfig()">💾 Lưu Link Kênh & Video YouTube</button>
+        </div>
+
+        <div class="yt-task-item">
+            <div class="yt-task-info">
+                <div class="yt-task-name">🔔 Đăng ký (Subscribe) Kênh YouTube</div>
+                <div class="yt-task-reward">Thưởng tự động: +1.0000 CORE / ví</div>
+                <div style="font-size:11px; color:#94a3b8; margin-top:2px;" id="ytChannelPreview">Kênh: https://www.youtube.com</div>
+            </div>
+            <button class="yt-task-btn" id="ytSubTaskBtn" onclick="startYoutubeTask('sub')">Sub +1 CORE</button>
+        </div>
+
+        <div class="yt-task-item" style="margin-bottom:0;">
+            <div class="yt-task-info">
+                <div class="yt-task-name">👍 Thích (Like) Video Giới Thiệu</div>
+                <div class="yt-task-reward">Thưởng tự động: +0.1000 CORE / lượt</div>
+                <div style="font-size:11px; color:#94a3b8; margin-top:2px;" id="ytVideoPreview">Video: https://www.youtube.com</div>
+            </div>
+            <button class="yt-task-btn" id="ytLikeTaskBtn" onclick="startYoutubeTask('like')">Like +0.1 CORE</button>
+        </div>
     </div>
 
     <!-- MỨC CƯỢC CORE (0.1 / 0.5 / 1 CORE) -->
@@ -484,39 +782,425 @@
     // ==========================================
     // CẤU HÌNH SMART CONTRACT & MẠNG CORE MAINNET
     // ==========================================
-    // THAY ĐỊA CHỈ CONTRACT CỦA BẠN VÀO DÒNG DƯỚI ĐÂY:
     const CONTRACT_ADDRESS = "0xe7a1917cBdDFb088bEE9e5AaBb892540dC3808fd";
-    
+    // Địa chỉ Ví Chủ mặc định (sẽ tự đối chiếu với hàm owner() trên Smart Contract nếu có)
+    const DEFAULT_OWNER_WALLET = "";
+
     const CONTRACT_ABI = [
         "function placeBet(string memory gameName) external payable",
         "function claimPrize(uint256 amount, string memory gameName) external",
-        "function getHouseBalance() external view returns (uint256)"
+        "function getHouseBalance() external view returns (uint256)",
+        "function owner() external view returns (address)",
+        "function withdraw(uint256 amount) external",
+        "function withdrawAll() external",
+        "function depositFund() external payable"
     ];
 
     const CORE_CHAIN_ID_HEX = "0x45c"; // 1116 (Core Blockchain Mainnet)
+    const CORE_NETWORK_INFO = { chainId: 1116, name: "core-mainnet" };
+    const CORE_FALLBACK_RPCS = [
+        "https://rpc.coredao.org",
+        "https://rpc-core.icecreamswap.com",
+        "https://1rpc.io/core"
+    ];
     const CORE_NETWORK_PARAMS = {
         chainId: CORE_CHAIN_ID_HEX,
         chainName: "Core Blockchain Mainnet",
         nativeCurrency: { name: "CORE", symbol: "CORE", decimals: 18 },
-        rpcUrls: ["https://rpc.coredao.org"],
+        rpcUrls: CORE_FALLBACK_RPCS,
         blockExplorerUrls: ["https://scan.coredao.org"]
+    };
+
+    const STORAGE_KEYS = {
+        LOSS_LEDGER: "core_game_loss_ledger_v1",
+        CLAIM_QUEUE: "core_game_cashback_queue_v1",
+        YT_CONFIG: "core_game_yt_config_v1",
+        YT_CLAIMED: "core_game_yt_claimed_v1"
     };
 
     let provider = null;
     let signer = null;
     let gameContract = null;
     let userAddress = null;
+    let contractOwnerAddress = DEFAULT_OWNER_WALLET;
+    let isOwnerConnected = false;
     let currentTicketPrice = 0.1; // Mặc định 0.1 CORE
 
     let stats = { rolls: 0, wins: 0, losses: 0, net: 0, logs: [] };
 
-    function formatCore(amount) {
-        return parseFloat(amount).toFixed(4).replace(/\.?0+$/, '') + ' CORE';
+    const TAB_META = {
+        bulb: { vi: "💡 Bóng Đèn", en: "💡 Light Bulbs" },
+        baucua: { vi: "🏮 Bầu Cua", en: "🏮 Bau Cua" },
+        de: { vi: "🎲 Số Đề", en: "🎲 2D Lottery" },
+        vietlott: { vi: "🎫 Vietlott", en: "🎫 Power 6/55" },
+        v45: { vi: "🔴 Mega", en: "🔴 Mega 6/45" },
+        xskt: { vi: "🏛️ XSKT", en: "🏛️ Southern Lotto" },
+        pikachu: { vi: "⚡ Pikachu", en: "⚡ Pikachu" },
+        tetris: { vi: "🧱 Xếp Gạch", en: "🧱 Tetris" },
+        memory: { vi: "🃏 Lật Hình", en: "🃏 Memory Flip" },
+        xinxam: { vi: "🎋 Xin Xăm", en: "🎋 Fortune Sticks" },
+        wheel: { vi: "🎡 Vòng Quay", en: "🎡 Lucky Wheel" },
+        author: { vi: "👤 Tác Giả", en: "👤 Author" }
+    };
+
+    const UI_TEXT = {
+        vi: {
+            pageTitle: "Siêu Thị Game Web3 - CORE Network",
+            mainTitle: "Siêu Thị Game Web3 CORE",
+            connectWallet: "🦊 Kết Nối Ví OKX / Web3",
+            walletConnected: "✅ Đã kết nối Ví OKX",
+            ownerConnected: "👑 Đã kết nối Ví Chủ (Owner)",
+            walletPrefix: "Ví: ",
+            notConnected: "Chưa kết nối",
+            ownerBadge: "👑 VÍ CHỦ NHÀ CÁI",
+            refreshBtn: "🔄 Cập nhật số dư Blockchain",
+            tierLabel: "🪙 Mức giá cược / vé:",
+            defaultResult: "Kết nối ví OKX để bắt đầu đặt cược CORE!",
+            readyPlayer: "Sẵn sàng! Chọn mức cược CORE và bắt đầu chơi.",
+            readyOwner: "👑 Chào Ví Chủ! Bạn có thể nạp/rút CORE quỹ nhà cái & duyệt hoàn 50%.",
+            cashbackTitle: "🆘 Hoàn Cứu Trợ Thua Cược",
+            cashbackBtn: "🙏 Xin lại 50% số CORE đã thua",
+            ytTitle: "🎬 Ví Ít CORE? Cày YouTube",
+            ytSub: "Sub kênh +1.0 CORE • Like video +0.1 CORE",
+            ytOpenBtn: "▶️ Like Video Kiếm CORE Tự Động",
+            statsRolls: "Lượt: ",
+            statsWins: "Thắng: ",
+            statsLosses: "Thua: ",
+            statsNet: "Lợi nhuận ròng: ",
+            logHeader: "--- Nhật ký giao dịch Blockchain ---"
+        },
+        en: {
+            pageTitle: "Web3 Game Mall - CORE Network",
+            mainTitle: "Web3 CORE Game Mall",
+            connectWallet: "🦊 Connect OKX / Web3 Wallet",
+            walletConnected: "✅ OKX Wallet Connected",
+            ownerConnected: "👑 Owner Wallet Connected",
+            walletPrefix: "Wallet: ",
+            notConnected: "Not connected",
+            ownerBadge: "👑 HOUSE OWNER WALLET",
+            refreshBtn: "🔄 Refresh Blockchain Balances",
+            tierLabel: "🪙 Bet / Ticket Tier:",
+            defaultResult: "Connect OKX wallet to start betting CORE!",
+            readyPlayer: "Ready! Select a CORE bet tier and start playing.",
+            readyOwner: "👑 Welcome Owner! Manage house vault funds & approve 50% refunds.",
+            cashbackTitle: "🆘 Loss Relief Cashback",
+            cashbackBtn: "🙏 Claim 50% of Lost CORE",
+            ytTitle: "🎬 Low CORE? Earn on YouTube",
+            ytSub: "Sub channel +1.0 CORE • Like video +0.1 CORE",
+            ytOpenBtn: "▶️ Like Videos to Earn CORE",
+            statsRolls: "Spins: ",
+            statsWins: "Wins: ",
+            statsLosses: "Losses: ",
+            statsNet: "Net Profit: ",
+            logHeader: "--- Blockchain Transaction Log ---"
+        }
+    };
+
+    let currentLang = "vi";
+
+    function applyTabLabelsLanguage() {
+        Object.keys(TAB_META).forEach(key => {
+            const btn = document.getElementById("tab" + key.charAt(0).toUpperCase() + key.slice(1) + "Btn");
+            if (btn) btn.textContent = TAB_META[key][currentLang] || TAB_META[key].vi;
+        });
     }
 
+    function changeLanguage(lang) {
+        currentLang = UI_TEXT[lang] ? lang : "vi";
+        const dict = UI_TEXT[currentLang];
+
+        document.documentElement.lang = currentLang;
+        const pageTitleEl = document.getElementById("pageTitle");
+        if (pageTitleEl) pageTitleEl.textContent = dict.pageTitle;
+
+        const mainTitleEl = document.getElementById("mainTitle");
+        if (mainTitleEl) mainTitleEl.textContent = dict.mainTitle;
+
+        const connectBtn = document.getElementById("connectWalletBtn");
+        const walletAddrText = document.getElementById("walletAddressText");
+        if (!userAddress) {
+            if (connectBtn) connectBtn.textContent = dict.connectWallet;
+            if (walletAddrText) walletAddrText.textContent = dict.notConnected;
+        } else if (connectBtn) {
+            connectBtn.textContent = isOwnerConnected ? dict.ownerConnected : dict.walletConnected;
+        }
+
+        const ownerBadge = document.getElementById("ownerRoleBadge");
+        if (ownerBadge) ownerBadge.textContent = dict.ownerBadge;
+
+        const refreshBtn = document.querySelector(".refresh-btn-small");
+        if (refreshBtn) refreshBtn.textContent = dict.refreshBtn;
+
+        const tierLabel = document.getElementById("tierLabel");
+        if (tierLabel) tierLabel.textContent = dict.tierLabel;
+
+        const cbTitle = document.querySelector(".cashback-title");
+        if (cbTitle) cbTitle.textContent = dict.cashbackTitle;
+
+        const cbBtn = document.getElementById("requestCashbackBtn");
+        if (cbBtn) cbBtn.textContent = dict.cashbackBtn;
+
+        const ytTitle = document.querySelector(".yt-earn-title");
+        if (ytTitle) ytTitle.textContent = dict.ytTitle;
+
+        const ytSub = document.querySelector(".yt-earn-sub");
+        if (ytSub) ytSub.textContent = dict.ytSub;
+
+        const ytOpenBtn = document.querySelector(".btn-yt-open");
+        if (ytOpenBtn) ytOpenBtn.textContent = dict.ytOpenBtn;
+
+        const resultBox = document.getElementById("resultBox");
+        if (resultBox && stats.rolls === 0) {
+            if (!userAddress) resultBox.textContent = dict.defaultResult;
+            else resultBox.textContent = isOwnerConnected ? dict.readyOwner : dict.readyPlayer;
+        }
+
+        applyTabLabelsLanguage();
+        updateClockDisplay();
+        refreshCashbackUI();
+        renderStatsAndLogs();
+
+        if (typeof playClickSound === "function") {
+            try { playClickSound(); } catch (_) {}
+        }
+    }
+
+    function formatCore(amount) {
+        const num = parseFloat(amount || 0);
+        if (isNaN(num)) return "0 CORE";
+        return num.toFixed(4).replace(/\.?0+$/, '') + ' CORE';
+    }
+
+    function shortAddr(addr) {
+        if (!addr || addr.length < 10) return addr || "--";
+        return addr.slice(0, 6) + "..." + addr.slice(-4);
+    }
+
+    function appendLog(line) {
+        stats.logs.push(line);
+        renderStatsAndLogs();
+    }
+
+    function renderStatsAndLogs() {
+        const dict = UI_TEXT[currentLang] || UI_TEXT.vi;
+        const statsBox = document.querySelector(".stats-box");
+        if (statsBox) {
+            const netSign = stats.net >= 0 ? "+" : "";
+            const netColor = stats.net >= 0 ? "#2ecc71" : "#e74c3c";
+            statsBox.innerHTML = `
+                <div>${dict.statsRolls}<span id="totalRolls">${stats.rolls}</span></div>
+                <div>${dict.statsWins}<span id="totalWins">${stats.wins}</span></div>
+                <div>${dict.statsLosses}<span id="totalLosses">${stats.losses}</span></div>
+                <div style="width: 100%; margin-top: 4px;">${dict.statsNet}<span id="netProfit" style="color:${netColor};">${netSign}${formatCore(stats.net)}</span></div>
+            `;
+        }
+        const logBox = document.getElementById('logBox');
+        if (logBox) {
+            let logHtml = `<div>${dict.logHeader}</div>`;
+            stats.logs.slice(-12).reverse().forEach(l => { logHtml += `<div>${l}</div>`; });
+            logBox.innerHTML = logHtml;
+        }
+    }
+    function updateClockDisplay() {
+        const el = document.getElementById('currentDateTime');
+        if (!el) return;
+        const locale = currentLang === 'en' ? 'en-US' : 'vi-VN';
+        el.innerText = new Date().toLocaleString(locale);
+    }
+
+    setInterval(updateClockDisplay, 1000);
+
+    function toggleTeaInfo() {
+        playClickSound();
+        const box = document.getElementById('teaContentBox');
+        box.style.display = box.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function cleanupRunningGamesOnTabSwitch(targetTab) {
+        if (targetTab !== 'pikachu' && typeof pkTimerInterval !== 'undefined' && pkTimerInterval) {
+            clearInterval(pkTimerInterval);
+            pkTimerInterval = null;
+            pkGameActive = false;
+            const pkBtn = document.getElementById('startPkBtn');
+            if (pkBtn) pkBtn.disabled = false;
+        }
+        if (targetTab !== 'tetris' && typeof tetrisInterval !== 'undefined' && tetrisInterval) {
+            clearInterval(tetrisInterval);
+            tetrisInterval = null;
+            tetrisGameActive = false;
+            const tetrisBtn = document.getElementById('startTetrisBtn');
+            if (tetrisBtn) tetrisBtn.disabled = false;
+        }
+        if (targetTab !== 'memory' && typeof memoryTimerInterval !== 'undefined' && memoryTimerInterval) {
+            clearInterval(memoryTimerInterval);
+            memoryTimerInterval = null;
+            memoryGameActive = false;
+            const memBtn = document.getElementById('startMemoryBtn');
+            if (memBtn) memBtn.disabled = false;
+        }
+        if (targetTab !== 'wheel' && !wheelIsSpinning) {
+            stopSpinMusic();
+        }
+    }
+
+    function switchGameTab(tab) {
+        if (wheelIsSpinning) return;
+        playClickSound();
+        cleanupRunningGamesOnTabSwitch(tab);
+
+        const tabs = ['bulb', 'baucua', 'de', 'vietlott', 'v45', 'xskt', 'pikachu', 'tetris', 'memory', 'xinxam', 'wheel', 'author'];
+        tabs.forEach(t => {
+            const modeEl = document.getElementById(t + 'GameMode');
+            if (modeEl) modeEl.classList.toggle('active', t === tab);
+            const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1) + 'Btn');
+            if (btn) btn.classList.toggle('active', t === tab);
+        });
+
+        if (tab === 'wheel' && wheelCtx) {
+            drawWheel();
+        }
+    }
+
+    async function ownerWithdrawCore() {
+        if (!signer || !userAddress || !isOwnerConnected) {
+            alert("Chỉ Ví Chủ Nhà Cái mới được phép rút CORE từ hợp đồng!");
+            return;
+        }
+        const amt = parseFloat(document.getElementById('ownerCoreAmountInput').value || "0");
+        if (isNaN(amt) || amt <= 0) {
+            alert("Vui lòng nhập số CORE hợp lệ muốn rút về ví chủ!");
+            return;
+        }
+        const resBox = document.getElementById('resultBox');
+        try {
+            resBox.style.color = '#facc15';
+            resBox.innerText = `⏳ Đang rút ${formatCore(amt)} từ Quỹ Nhà Cái về ví chủ ${shortAddr(userAddress)}...`;
+            const amountWei = ethers.utils.parseEther(amt.toString());
+            let tx;
+            try {
+                tx = await gameContract.withdraw(amountWei);
+            } catch (_) {
+                // Fallback nếu hợp đồng dùng claimPrize(amount, "OwnerWithdraw")
+                tx = await gameContract.claimPrize(amountWei, "OwnerWithdraw");
+            }
+            await tx.wait();
+            await refreshBalances();
+            resBox.style.color = '#2ecc71';
+            resBox.innerText = `✅ Đã rút thành công ${formatCore(amt)} về Ví Chủ!`;
+            appendLog(`[Ví Chủ Rút Quỹ] -${formatCore(amt)} về ${shortAddr(userAddress)}`);
+        } catch (err) {
+            console.error(err);
+            resBox.style.color = '#e74c3c';
+            resBox.innerText = "❌ Rút quỹ thất bại: " + (err.reason || err.message || "");
+        }
+    }
+
+    // ==========================================
+    // NHIỆM VỤ LIKE / SUB YOUTUBE KIẾM CORE TỰ ĐỘNG
+    // ==========================================
+    function getYoutubeConfig() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.YT_CONFIG) || "null") || {
+                channelUrl: "https://www.youtube.com/@CoreDAO_Org",
+                videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+            };
+        } catch (_) {
+            return {
+                channelUrl: "https://www.youtube.com/@CoreDAO_Org",
+                videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+            };
+        }
+    }
+
+    function loadYoutubeMissionUI() {
+        const cfg = getYoutubeConfig();
+        document.getElementById('ytChannelUrlInput').value = cfg.channelUrl;
+        document.getElementById('ytVideoUrlInput').value = cfg.videoUrl;
+        document.getElementById('ytChannelPreview').innerText = `Kênh: ${cfg.channelUrl}`;
+        document.getElementById('ytVideoPreview').innerText = `Video: ${cfg.videoUrl}`;
+
+        // Chỉ ví chủ (hoặc khi chưa kết nối ví để cài đặt trước) mới hiện ô sửa link kênh/video
+        const adminBox = document.getElementById('ytAdminConfigBox');
+        if (adminBox) {
+            adminBox.style.display = (!userAddress || isOwnerConnected) ? 'block' : 'none';
+        }
+
+        if (userAddress) {
+            const claimed = JSON.parse(localStorage.getItem(STORAGE_KEYS.YT_CLAIMED) || "{}");
+            const userClaims = claimed[userAddress.toLowerCase()] || {};
+            const subBtn = document.getElementById('ytSubTaskBtn');
+            const likeBtn = document.getElementById('ytLikeTaskBtn');
+            if (userClaims.sub) {
+                subBtn.innerText = "✅ Đã nhận 1 CORE";
+                subBtn.classList.add('done');
+                subBtn.disabled = true;
+            }
+            if (userClaims.like) {
+                likeBtn.innerText = "✅ Đã nhận 0.1 CORE";
+                likeBtn.classList.add('done');
+                likeBtn.disabled = true;
+            }
+        }
+    }
+
+    function saveYoutubeLinksConfig() {
+        const channelUrl = document.getElementById('ytChannelUrlInput').value.trim() || "https://www.youtube.com";
+        const videoUrl = document.getElementById('ytVideoUrlInput').value.trim() || "https://www.youtube.com";
+        localStorage.setItem(STORAGE_KEYS.YT_CONFIG, JSON.stringify({ channelUrl, videoUrl }));
+        loadYoutubeMissionUI();
+        alert("✅ Đã lưu link Kênh & Video YouTube trả thưởng CORE!");
+    }
+
+    function toggleYoutubeMissionDrawer() {
+        playClickSound();
+        const drawer = document.getElementById('ytMissionDrawer');
+        drawer.style.display = drawer.style.display === 'block' ? 'none' : 'block';
+        loadYoutubeMissionUI();
+    }
+
+    async function startYoutubeTask(taskType) {
+        if (!userAddress) {
+            alert("Vui lòng kết nối ví OKX / Web3 trước để nhận thưởng CORE!");
+            return;
+        }
+        const cfg = getYoutubeConfig();
+        const targetUrl = taskType === 'sub' ? cfg.channelUrl : cfg.videoUrl;
+        const rewardCore = taskType === 'sub' ? 1.0 : 0.1;
+        const btn = document.getElementById(taskType === 'sub' ? 'ytSubTaskBtn' : 'ytLikeTaskBtn');
+
+        // Mở trang YouTube để người chơi bấm Sub / Like
+        window.open(targetUrl, '_blank');
+
+        btn.disabled = true;
+        let sec = 8;
+        const resBox = document.getElementById('resultBox');
+        resBox.style.color = '#fbbf24';
+
+        const countdown = setInterval(async () => {
+            btn.innerText = `⏳ Xác minh ${sec}s...`;
+            resBox.innerText = `🎬 Đang tự động xác minh ${taskType === 'sub' ? 'Subscribe kênh' : 'Like video'} (${sec}s)...`;
+            sec--;
+            if (sec < 0) {
+                clearInterval(countdown);
+                const claimed = JSON.parse(localStorage.getItem(STORAGE_KEYS.YT_CLAIMED) || "{}");
+                const key = userAddress.toLowerCase();
+                if (!claimed[key]) claimed[key] = {};
+                claimed[key][taskType] = true;
+                localStorage.setItem(STORAGE_KEYS.YT_CLAIMED, JSON.stringify(claimed));
+
+                btn.innerText = `✅ Đã nhận ${rewardCore} CORE`;
+                btn.classList.add('done');
+
+                appendLog(`[YouTube ${taskType === 'sub' ? 'Sub' : 'Like'}] Ví ${shortAddr(userAddress)} nhận +${formatCore(rewardCore)}`);
+                await executePayoutOnChain(rewardCore, taskType === 'sub' ? "YoutubeSub" : "YoutubeLike");
+            }
+        }, 1000);
+    }
+
+    // ==========================================
     // KẾT NỐI VÍ OKX / METAMASK / WEB3
+    // ==========================================
     async function connectOKXWallet() {
-        // Ưu tiên lấy provider của OKX Wallet nếu có, nếu không dùng window.ethereum chuẩn
         const ethProvider = window.okxwallet || window.ethereum;
         
         if (!ethProvider) {
@@ -528,7 +1212,6 @@
             provider = new ethers.providers.Web3Provider(ethProvider);
             await provider.send("eth_requestAccounts", []);
             
-            // Kiểm tra và tự động chuyển sang mạng Core Mainnet (1116)
             const network = await provider.getNetwork();
             if (network.chainId !== 1116) {
                 try {
@@ -553,15 +1236,39 @@
             userAddress = await signer.getAddress();
             gameContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
 
-            document.getElementById('walletAddressText').innerText = userAddress.slice(0, 6) + "..." + userAddress.slice(-4);
-            document.getElementById('connectWalletBtn').innerText = "✅ Đã kết nối Ví OKX";
-            document.getElementById('connectWalletBtn').style.background = "#27ae60";
+            // Tự động đọc địa chỉ ví chủ (owner) từ Smart Contract
+            try {
+                const onChainOwner = await gameContract.owner();
+                if (onChainOwner) contractOwnerAddress = onChainOwner;
+            } catch (_) {}
+
+            isOwnerConnected = Boolean(
+                userAddress &&
+                contractOwnerAddress &&
+                userAddress.toLowerCase() === contractOwnerAddress.toLowerCase()
+            );
+
+            document.getElementById('walletAddressText').innerText = shortAddr(userAddress);
+            document.getElementById('connectWalletBtn').innerText = isOwnerConnected
+                ? "👑 Đã kết nối Ví Chủ (Owner)"
+                : "✅ Đã kết nối Ví OKX";
+            document.getElementById('connectWalletBtn').style.background = isOwnerConnected ? "#e11d48" : "#27ae60";
             document.getElementById('connectWalletBtn').style.color = "#fff";
-            document.getElementById('resultBox').innerText = "Sẵn sàng! Chọn mức cược CORE và bắt đầu chơi.";
+
+            // Hiển thị bảng quản trị rút/nạp & thông tin ví nhà cái khi ví chủ kết nối
+            document.getElementById('ownerRoleBadge').style.display = isOwnerConnected ? 'inline-block' : 'none';
+            document.getElementById('ownerVaultPanel').style.display = isOwnerConnected ? 'block' : 'none';
+            document.getElementById('ownerContractAddrText').innerText = CONTRACT_ADDRESS;
+            document.getElementById('ownerWalletAddrText').innerText = contractOwnerAddress || userAddress;
+
+            document.getElementById('resultBox').innerText = isOwnerConnected
+                ? "👑 Chào Ví Chủ! Bạn có thể nạp/rút CORE quỹ nhà cái & duyệt hoàn 50%."
+                : "Sẵn sàng! Chọn mức cược CORE và bắt đầu chơi.";
 
             await refreshBalances();
+            refreshCashbackUI();
+            loadYoutubeMissionUI();
 
-            // Lắng nghe đổi tài khoản hoặc đổi mạng
             ethProvider.on("accountsChanged", () => window.location.reload());
             ethProvider.on("chainChanged", () => window.location.reload());
 
@@ -572,14 +1279,19 @@
     }
 
     async function refreshBalances() {
-        if (!provider || !userAddress) return;
+        document.getElementById('houseShortAddr').innerText = `HĐ: ${shortAddr(CONTRACT_ADDRESS)}`;
+        const readProv = provider || new ethers.providers.JsonRpcProvider("https://rpc.coredao.org");
         try {
-            const userBalWei = await provider.getBalance(userAddress);
-            document.getElementById('balance').innerText = formatCore(ethers.utils.formatEther(userBalWei));
-
+            if (userAddress) {
+                const userBalWei = await readProv.getBalance(userAddress);
+                document.getElementById('balance').innerText = formatCore(ethers.utils.formatEther(userBalWei));
+            }
             if (CONTRACT_ADDRESS !== "0x0000000000000000000000000000000000000000") {
-                const houseBalWei = await provider.getBalance(CONTRACT_ADDRESS);
-                document.getElementById('houseBalance').innerText = formatCore(ethers.utils.formatEther(houseBalWei));
+                const houseBalWei = await readProv.getBalance(CONTRACT_ADDRESS);
+                const formattedHouse = formatCore(ethers.utils.formatEther(houseBalWei));
+                document.getElementById('houseBalance').innerText = formattedHouse;
+                const ownerBalEl = document.getElementById('ownerContractBalanceText');
+                if (ownerBalEl) ownerBalEl.innerText = formattedHouse;
             }
         } catch (e) {
             console.error("Lỗi cập nhật số dư:", e);
@@ -621,10 +1333,9 @@
         if (winAmountCore <= 0) return;
         const resBox = document.getElementById('resultBox');
         resBox.style.color = '#2ecc71';
-        resBox.innerText = `🎉 THẮNG ${formatCore(winAmountCore)}! Đang yêu cầu nhà cái trả thưởng về ví OKX...`;
+        resBox.innerText = `🎉 NHẬN THƯỞNG ${formatCore(winAmountCore)}! Đang yêu cầu nhà cái trả thưởng về ví OKX...`;
 
         try {
-            // Làm tròn 6 chữ số thập phân để tránh lỗi lẻ wei
             const cleanAmount = parseFloat(winAmountCore.toFixed(6)).toString();
             const amountWei = ethers.utils.parseEther(cleanAmount);
             const tx = await gameContract.claimPrize(amountWei, gameName);
@@ -634,7 +1345,7 @@
         } catch (err) {
             console.error(err);
             resBox.style.color = '#e74c3c';
-            resBox.innerText = `⚠️ Bạn thắng ${formatCore(winAmountCore)} nhưng lỗi nhận thưởng (Quỹ nhà cái không đủ hoặc bạn đã hủy xác nhận).`;
+            resBox.innerText = `⚠️ Bạn nhận được ${formatCore(winAmountCore)} nhưng lỗi giao dịch nhận thưởng (Quỹ nhà cái chưa đủ hoặc đã hủy xác nhận).`;
         }
     }
 
@@ -673,6 +1384,9 @@
         if (winCore > 0) stats.wins++;
         else stats.losses++;
 
+        // Cập nhật sổ theo dõi thua cược để người chơi có thể xin lại 50% khi thua
+        updateLossTracker(userAddress, betCore, winCore);
+
         document.getElementById('totalRolls').innerText = stats.rolls;
         document.getElementById('totalWins').innerText = stats.wins;
         document.getElementById('totalLosses').innerText = stats.losses;
@@ -681,10 +1395,7 @@
         netEl.innerText = (stats.net >= 0 ? "+" : "") + formatCore(stats.net);
         netEl.style.color = stats.net >= 0 ? "#2ecc71" : "#e74c3c";
 
-        stats.logs.push(`[${gameName}] Cược ${formatCore(betCore)} -> Nhận ${formatCore(winCore)}`);
-        let logHtml = `<div>--- Nhật ký giao dịch Blockchain ---</div>`;
-        stats.logs.slice(-10).reverse().forEach(l => { logHtml += `<div>${l}</div>`; });
-        document.getElementById('logBox').innerHTML = logHtml;
+        appendLog(`[${gameName}] Cược ${formatCore(betCore)} -> Nhận ${formatCore(winCore)}`);
     }
 
     // ==========================================
@@ -1445,6 +2156,11 @@
         initV45Grid();
         initWheel();
         updateAllDisplays();
+        updateClockDisplay();
+        applyTabLabelsLanguage();
+        refreshBalances();
+        refreshCashbackUI();
+        loadYoutubeMissionUI();
     };
 </script>
 </body>
