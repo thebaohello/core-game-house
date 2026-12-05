@@ -1,0 +1,3058 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title id="pageTitle">Siêu Thị Game Web3 CORE • Core Mainnet</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #0c1018;
+      --bg-card: #161c2a;
+      --bg-sub: #1e2638;
+      --border-soft: #2e3952;
+      --gold: #f59e0b;
+      --gold-light: #fcd34d;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --sky: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 10px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #1b2336 0%, #0c1018 65%, #07090e 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    /* TOP BAR */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .clock-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-main);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-pill-btn {
+      background: var(--bg-sub);
+      color: var(--text-main);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .icon-pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .brand-header h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      background: linear-gradient(90deg, #fbbf24, #f97316, #facc15);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-header p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* WALLET & NETWORK CARD */
+    .wallet-card {
+      background: linear-gradient(145deg, #1d263b, #141a28);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .wallet-btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .connect-btn {
+      flex: 1;
+      border: none;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: #111827;
+      background: linear-gradient(90deg, #f59e0b, #ea580c);
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.28);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .connect-btn:active {
+      transform: scale(0.98);
+    }
+
+    .connect-btn.connected {
+      background: linear-gradient(90deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+
+    .connect-btn.owner-connected {
+      background: linear-gradient(90deg, #e11d48, #be123c);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(225, 29, 72, 0.32);
+    }
+
+    .wallet-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .badge-net {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .badge-owner {
+      display: none;
+      background: rgba(244, 63, 94, 0.22);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.5);
+    }
+
+    /* BALANCES GRID */
+    .balances-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-tile {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: left;
+    }
+
+    .stat-tile-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .stat-tile-value {
+      font-size: 15px;
+      font-weight: 900;
+      margin-top: 3px;
+    }
+
+    .val-green { color: #34d399; }
+    .val-gold { color: #fbbf24; }
+
+    .stat-tile-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-family: monospace;
+    }
+
+    .mini-link-btn {
+      margin-top: 6px;
+      width: 100%;
+      background: #263147;
+      color: #e2e8f0;
+      border: 1px solid #3b4a6b;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* OWNER VAULT PANEL */
+    .owner-panel {
+      display: none;
+      background: linear-gradient(145deg, #2b1723, #181320);
+      border: 1.5px solid #f43f5e;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .owner-panel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fda4af;
+      margin-bottom: 8px;
+    }
+
+    .owner-addr-box {
+      background: #10141f;
+      border: 1px solid #4c1d33;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
+      line-height: 1.65;
+      margin-bottom: 8px;
+      word-break: break-all;
+    }
+
+    .owner-addr-box span {
+      color: #fde047;
+      font-family: monospace;
+      font-weight: 800;
+    }
+
+    .owner-controls-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .owner-input {
+      flex: 1;
+      min-width: 95px;
+      background: #0f131d;
+      border: 1px solid #fb7185;
+      color: #fff;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .btn-deposit {
+      background: #10b981;
+      color: #052e22;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-withdraw {
+      background: #f43f5e;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .claim-queue-box {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #475569;
+      font-size: 12px;
+    }
+
+    .claim-row {
+      background: #10141f;
+      border: 1px solid #38bdf8;
+      border-radius: 9px;
+      padding: 8px;
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* SUPPORT FEATURES: 50% LOSS REFUND & YOUTUBE EARN */
+    .perks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 460px) {
+      .perks-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .perk-card {
+      border-radius: 13px;
+      padding: 10px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .perk-cashback {
+      background: linear-gradient(145deg, #17273b, #111927);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+    }
+
+    .perk-youtube {
+      background: linear-gradient(145deg, #2d181e, #181218);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+    }
+
+    .perk-title {
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .perk-desc {
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.4;
+    }
+
+    .perk-btn-blue {
+      background: linear-gradient(90deg, #0284c7, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .perk-btn-red {
+      background: linear-gradient(90deg, #dc2626, #ea580c);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* YOUTUBE MISSION DRAWER */
+    .yt-drawer {
+      display: none;
+      background: #10141f;
+      border: 1.5px solid #ef4444;
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .yt-drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #fca5a5;
+      margin-bottom: 8px;
+    }
+
+    .yt-admin-box {
+      background: #181f30;
+      border: 1px dashed #f59e0b;
+      border-radius: 10px;
+      padding: 8px;
+      margin-bottom: 8px;
+      font-size: 11px;
+    }
+
+    .yt-input {
+      width: 100%;
+      background: #0d111a;
+      border: 1px solid #3f4d6b;
+      color: #fff;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    .yt-task-card {
+      background: #181f30;
+      border: 1px solid #2e3b55;
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-top: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .yt-task-btn {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .yt-task-btn.done {
+      background: #16a34a !important;
+      cursor: default;
+    }
+
+    /* TICKET TIER BAR */
+    .tier-bar {
+      background: #10141f;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tier-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+
+    .tier-pills {
+      display: flex;
+      gap: 5px;
+    }
+
+    .tier-pill {
+      background: var(--bg-sub);
+      color: #cbd5e1;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .tier-pill.active {
+      background: var(--gold);
+      color: #111827;
+      border-color: #fde047;
+    }
+
+    /* 12 GAME TABS GRID */
+    .tabs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 460px) {
+      .tabs-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .tab-btn {
+      background: var(--bg-sub);
+      color: var(--text-muted);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 9px 5px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-btn.active {
+      color: #fff;
+      border-color: transparent;
+      transform: translateY(-1px);
+    }
+
+    .tab-btn[data-tab="bulb"].active { background: linear-gradient(135deg, #f59e0b, #d97706); color: #111; }
+    .tab-btn[data-tab="baucua"].active { background: linear-gradient(135deg, #ea580c, #c2410c); }
+    .tab-btn[data-tab="de"].active { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .tab-btn[data-tab="vietlott"].active { background: linear-gradient(135deg, #9333ea, #6b21a8); }
+    .tab-btn[data-tab="v45"].active { background: linear-gradient(135deg, #f97316, #c2410c); }
+    .tab-btn[data-tab="xskt"].active { background: linear-gradient(135deg, #0d9488, #115e59); }
+    .tab-btn[data-tab="pikachu"].active { background: linear-gradient(135deg, #0284c7, #1d4ed8); }
+    .tab-btn[data-tab="tetris"].active { background: linear-gradient(135deg, #db2777, #9d174d); }
+    .tab-btn[data-tab="memory"].active { background: linear-gradient(135deg, #10b981, #047857); }
+    .tab-btn[data-tab="xinxam"].active { background: linear-gradient(135deg, #e11d48, #9f1239); }
+    .tab-btn[data-tab="wheel"].active { background: linear-gradient(135deg, #14b8a6, #0f766e); }
+    .tab-btn[data-tab="author"].active { background: linear-gradient(135deg, #475569, #334155); color: #fde047; }
+
+    /* GAME PANELS */
+    .game-panel {
+      display: none;
+      background: #10141f;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .game-panel.active {
+      display: block;
+      animation: panelFadeIn 0.16s ease-out;
+    }
+
+    @keyframes panelFadeIn {
+      from { opacity: 0.35; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--gold-light);
+      margin-bottom: 3px;
+      text-transform: uppercase;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .odds-chip {
+      background: rgba(234, 88, 12, 0.22);
+      color: #fdba74;
+      border: 1px solid rgba(234, 88, 12, 0.5);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .small-btn {
+      background: var(--bg-sub);
+      color: #e2e8f0;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .primary-play-btn {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(90deg, #f59e0b, #ea580c);
+      box-shadow: 0 6px 16px rgba(234, 88, 12, 0.3);
+    }
+
+    .primary-play-btn:disabled {
+      background: #475569 !important;
+      box-shadow: none;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    /* 1. BULB CIRCLE */
+    .bulb-ring {
+      position: relative;
+      width: 296px;
+      height: 296px;
+      margin: 10px auto;
+      border-radius: 50%;
+      border: 2px dashed #334155;
+      background: radial-gradient(circle, #182032 0%, #0e131e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bulb-center-btn {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      border: 3px solid #fde047;
+      background: linear-gradient(145deg, #f59e0b, #dc2626);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      z-index: 5;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.45);
+    }
+
+    .bulb-center-btn:disabled {
+      background: #475569;
+      border-color: #64748b;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .bulb-node {
+      position: absolute;
+      width: 52px;
+      height: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease;
+    }
+
+    .bulb-orb {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 2px solid #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+
+    .bulb-node.selected .bulb-orb {
+      background: rgba(245, 158, 11, 0.35);
+      border-color: #fbbf24;
+      color: #fde047;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+    }
+
+    .bulb-node.active-spin .bulb-orb {
+      background: #fde047;
+      color: #111827;
+      border-color: #fff;
+      transform: scale(1.16);
+    }
+
+    .bulb-node.winner .bulb-orb {
+      background: #10b981 !important;
+      color: #fff !important;
+      border-color: #fff !important;
+      transform: scale(1.25);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.85);
+    }
+
+    .bulb-tag {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .bulb-node.selected .bulb-tag {
+      color: #fbbf24;
+    }
+
+    /* 2. BAU CUA */
+    .bc-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .bc-card {
+      background: var(--bg-sub);
+      border: 2px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px 6px;
+      cursor: pointer;
+      user-select: none;
+      text-align: center;
+    }
+
+    .bc-card.selected {
+      border-color: #fbbf24;
+      background: rgba(245, 158, 11, 0.15);
+    }
+
+    .bc-icon { font-size: 30px; }
+    .bc-name { font-size: 13px; font-weight: 800; margin-top: 2px; }
+    .bc-bet { font-size: 11px; font-weight: 900; color: #fbbf24; margin-top: 3px; }
+
+    .bc-dice-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px 0;
+    }
+
+    .bc-die {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      background: #f8fafc;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 3. SO DE & 4-5. VIETLOTT */
+    .num-grid-10 {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      max-height: 185px;
+      overflow-y: auto;
+      padding: 6px;
+      background: #0b0f17;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .num-cell {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-soft);
+      border-radius: 6px;
+      padding: 6px 0;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .num-cell.selected {
+      background: #10b981;
+      color: #052e22;
+      border-color: #6ee7b7;
+      font-weight: 900;
+    }
+
+    .v-ball-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin: 10px 0;
+      flex-wrap: wrap;
+    }
+
+    .v-ball {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-sub);
+      border: 2px solid #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .v-ball.active { background: #ef4444; border-color: #fde047; }
+    .v-ball.matched { background: #10b981; border-color: #fff; color: #052e22; }
+
+    /* 6. XSKT */
+    .xskt-input {
+      background: var(--bg-sub);
+      border: 1.5px solid #14b8a6;
+      color: #fde047;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      text-align: center;
+      width: 150px;
+      padding: 6px;
+      border-radius: 9px;
+    }
+
+    .xskt-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 12px;
+      background: #fff;
+      color: #111827;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .xskt-table th { background: #dc2626; color: #fff; padding: 6px; }
+    .xskt-table td { border: 1px solid #cbd5e1; padding: 5px; text-align: center; font-weight: 700; }
+
+    /* 7. PIKACHU */
+    .pk-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      background: #0b0f17;
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .pk-cell {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-soft);
+      border-radius: 7px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .pk-cell.selected { background: #0284c7; border-color: #fff; }
+    .pk-cell.hint { background: #ef4444; }
+    .pk-cell.empty { visibility: hidden; }
+
+    /* 8. TETRIS */
+    .tetris-board {
+      display: grid;
+      grid-template-columns: repeat(10, 16px);
+      grid-template-rows: repeat(20, 16px);
+      gap: 1px;
+      background: #0b0f17;
+      border: 2px solid #334155;
+      padding: 2px;
+      margin: 0 auto;
+      width: fit-content;
+    }
+
+    .tetris-cell { width: 16px; height: 16px; background: #182032; }
+    .tetris-cell.filled { background: #ec4899; }
+
+    .tetris-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .pad-btn {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-soft);
+      color: #fff;
+      border-radius: 9px;
+      padding: 10px 0;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* 9. MEMORY */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      background: #0b0f17;
+      padding: 8px;
+      border-radius: 10px;
+    }
+
+    .memory-card {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .memory-card.flipped { background: #1e293b; border-color: #10b981; }
+    .memory-card.matched { background: #065f46; border-color: #34d399; opacity: 0.65; }
+
+    /* 10. XIN XAM */
+    .bamboo-box {
+      position: relative;
+      display: inline-block;
+      margin: 10px 0;
+      cursor: pointer;
+    }
+
+    .bamboo-icon {
+      font-size: 82px;
+      display: inline-block;
+    }
+
+    .bamboo-icon.shaking {
+      animation: shakeBamboo 0.14s infinite alternate;
+    }
+
+    @keyframes shakeBamboo {
+      from { transform: rotate(-14deg) translateY(-3px); }
+      to { transform: rotate(14deg) translateY(3px); }
+    }
+
+    .xam-badge {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid #fbbf24;
+      color: #fde047;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 900;
+      font-size: 16px;
+      display: none;
+    }
+
+    /* 11. WHEEL */
+    .wheel-wrap {
+      position: relative;
+      width: 290px;
+      height: 290px;
+      margin: 8px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 26px solid #ef4444;
+      z-index: 6;
+    }
+
+    #wheelCanvas {
+      border-radius: 50%;
+      border: 6px solid #fbbf24;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.45);
+    }
+
+    .wheel-center {
+      position: absolute;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #ef4444;
+      border: 3px solid #fff;
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 5;
+    }
+
+    /* RESULT & STATS FOOTER */
+    .status-banner {
+      background: #0d111a;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      color: #fde68a;
+      margin-bottom: 10px;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--bg-sub);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .log-feed {
+      background: #0b0f17;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      max-height: 115px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 11px;
+      color: #94a3b8;
+      text-align: left;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="clock-pill" id="clockDisplay">--:--:--</div>
+    <div class="top-controls">
+      <button class="icon-pill-btn" id="soundToggleBtn" onclick="toggleSound()">🔊 Âm</button>
+      <button class="icon-pill-btn" id="langToggleBtn" onclick="toggleLanguage()">🇻🇳 VI</button>
+    </div>
+  </div>
+
+  <div class="brand-header">
+    <h1 id="mainTitle">Siêu Thị Game Web3 CORE</h1>
+    <p id="subBrand">Core Blockchain Mainnet (1116) • Quỹ Nhà Cái Minh Bạch • Hoàn 50% Thua Cược</p>
+  </div>
+
+  <!-- WALLET SECTION -->
+  <div class="wallet-card">
+    <div class="wallet-btn-row">
+      <button class="connect-btn" id="connectWalletBtn" onclick="connectWeb3Wallet()">🦊 Kết Nối Ví OKX / Web3</button>
+    </div>
+    <div class="wallet-meta">
+      <span>Ví: <strong id="walletAddressText" style="color:#fde047;">Chưa kết nối</strong></span>
+      <span class="badge badge-owner" id="ownerRoleBadge">👑 VÍ CHỦ NHÀ CÁI</span>
+      <span class="badge badge-net">Core Mainnet (1116)</span>
+    </div>
+  </div>
+
+  <!-- BALANCES -->
+  <div class="balances-grid">
+    <div class="stat-tile">
+      <div class="stat-tile-label" id="userBalLabel">Số dư Ví của bạn</div>
+      <div class="stat-tile-value val-green" id="balance">0.0000 CORE</div>
+      <button class="mini-link-btn" onclick="refreshBalances()" id="refreshBtn">🔄 Làm mới số dư</button>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-tile-label" id="houseBalLabel">Quỹ Nhà Cái (Contract)</div>
+      <div class="stat-tile-value val-gold" id="houseBalance">0.0000 CORE</div>
+      <div class="stat-tile-sub" id="houseShortAddr">HĐ: 0xe7a1...08fd</div>
+    </div>
+  </div>
+
+  <!-- OWNER VAULT PANEL (TỰ ĐỘNG HIỆN KHI ĐÚNG VÍ CHỦ KẾT NỐI) -->
+  <div class="owner-panel" id="ownerVaultPanel">
+    <div class="owner-panel-top">
+      <span>👑 Quản Trị Ví Chủ & Quỹ Nhà Cái CORE</span>
+      <button class="small-btn" onclick="refreshBalances()">🔄 Cập nhật</button>
+    </div>
+    <div class="owner-addr-box">
+      <div>• Ví Nhà Cái (Contract): <span id="ownerContractAddrText">0xe7a1917cBdDFb088bEE9e5AaBb892540dC3808fd</span></div>
+      <div>• Ví Chủ (Owner): <span id="ownerWalletAddrText">--</span></div>
+      <div>• Quỹ Nhà Cái khả dụng: <span id="ownerContractBalanceText" style="color:#34d399;">0.0000 CORE</span></div>
+    </div>
+    <div class="owner-controls-row">
+      <input type="number" id="ownerCoreAmountInput" class="owner-input" min="0.01" step="0.1" value="1" placeholder="Số CORE..." />
+      <button class="btn-deposit" onclick="ownerDepositCore()">+ Nạp Quỹ</button>
+      <button class="btn-withdraw" onclick="ownerWithdrawCore()">⬇ Rút Về Ví Chủ</button>
+    </div>
+
+    <div class="claim-queue-box">
+      <div style="font-weight:900; color:#7dd3fc;">📋 Yêu cầu xin hoàn 50% CORE đã thua chờ duyệt:</div>
+      <div id="ownerClaimQueueList" style="color:#94a3b8; margin-top:4px;">Chưa có yêu cầu nào.</div>
+    </div>
+  </div>
+
+  <!-- 50% LOSS REFUND & YOUTUBE EARN -->
+  <div class="perks-grid">
+    <div class="perk-card perk-cashback">
+      <div class="perk-title" style="color:#7dd3fc;" id="cashbackTitle">🆘 Hoàn Cứu Trợ 50% Thua</div>
+      <div class="perk-desc" id="lostCoreSummaryText">Đã thua ròng: 0 CORE • Nhận lại 50%: 0 CORE</div>
+      <button class="perk-btn-blue" id="requestCashbackBtn" onclick="request50PercentLossRefund()">🙏 Xin lại 50% CORE đã thua</button>
+    </div>
+
+    <div class="perk-card perk-youtube">
+      <div class="perk-title" style="color:#fca5a5;" id="ytTitle">🎬 Ví Ít CORE? Cày YouTube</div>
+      <div class="perk-desc" id="ytSub">Sub kênh +1.0 CORE • Like video +0.1 CORE</div>
+      <button class="perk-btn-red" id="ytOpenBtn" onclick="toggleYoutubeDrawer()">▶️ Like Video Kiếm CORE</button>
+    </div>
+  </div>
+
+  <!-- YOUTUBE DRAWER -->
+  <div class="yt-drawer" id="ytMissionDrawer">
+    <div class="yt-drawer-head">
+      <span>🎬 Nhiệm Vụ YouTube Kiếm CORE Tự Động</span>
+      <button class="small-btn" onclick="toggleYoutubeDrawer()">Đóng ✕</button>
+    </div>
+    <div class="yt-admin-box" id="ytAdminConfigBox">
+      <div style="font-weight:800; color:#fbbf24;">⚙️ Cấu hình link Kênh & Video YouTube:</div>
+      <input type="text" id="ytChannelUrlInput" class="yt-input" placeholder="Link kênh YouTube..." />
+      <input type="text" id="ytVideoUrlInput" class="yt-input" placeholder="Link video YouTube..." />
+      <button class="small-btn" style="width:100%; margin-top:6px; background:#d97706; color:#fff;" onclick="saveYoutubeLinksConfig()">💾 Lưu Cấu Hình YouTube</button>
+    </div>
+
+    <div class="yt-task-card">
+      <div>
+        <div style="font-size:12px; font-weight:900;">🔔 Đăng ký (Subscribe) Kênh</div>
+        <div style="font-size:11px; color:#4ade80; font-weight:800;">Thưởng tự động: +1.0000 CORE</div>
+        <div style="font-size:10px; color:#94a3b8; word-break:break-all;" id="ytChannelPreview"></div>
+      </div>
+      <button class="yt-task-btn" id="ytSubTaskBtn" onclick="startYoutubeTask('sub')">Sub +1 CORE</button>
+    </div>
+
+    <div class="yt-task-card">
+      <div>
+        <div style="font-size:12px; font-weight:900;">👍 Thích (Like) Video</div>
+        <div style="font-size:11px; color:#4ade80; font-weight:800;">Thưởng tự động: +0.1000 CORE</div>
+        <div style="font-size:10px; color:#94a3b8; word-break:break-all;" id="ytVideoPreview"></div>
+      </div>
+      <button class="yt-task-btn" id="ytLikeTaskBtn" onclick="startYoutubeTask('like')">Like +0.1 CORE</button>
+    </div>
+  </div>
+
+  <!-- TIER SELECTOR -->
+  <div class="tier-bar">
+    <span class="tier-label" id="tierLabel">🪙 Mức giá cược / vé:</span>
+    <div class="tier-pills">
+      <button class="tier-pill active" data-tier="0.1" onclick="setTicketTier(0.1)">0.1 CORE</button>
+      <button class="tier-pill" data-tier="0.5" onclick="setTicketTier(0.5)">0.5 CORE</button>
+      <button class="tier-pill" data-tier="1" onclick="setTicketTier(1)">1.0 CORE</button>
+    </div>
+  </div>
+
+  <!-- 12 GAME TABS -->
+  <div class="tabs-grid" id="tabsGrid">
+    <button class="tab-btn active" data-tab="bulb" onclick="switchGameTab('bulb')">💡 Bóng Đèn</button>
+    <button class="tab-btn" data-tab="baucua" onclick="switchGameTab('baucua')">🏮 Bầu Cua</button>
+    <button class="tab-btn" data-tab="de" onclick="switchGameTab('de')">🎲 Số Đề</button>
+    <button class="tab-btn" data-tab="vietlott" onclick="switchGameTab('vietlott')">🎫 Vietlott</button>
+    <button class="tab-btn" data-tab="v45" onclick="switchGameTab('v45')">🔴 Mega</button>
+    <button class="tab-btn" data-tab="xskt" onclick="switchGameTab('xskt')">🏛️ XSKT</button>
+    <button class="tab-btn" data-tab="pikachu" onclick="switchGameTab('pikachu')">⚡ Pikachu</button>
+    <button class="tab-btn" data-tab="tetris" onclick="switchGameTab('tetris')">🧱 Xếp Gạch</button>
+    <button class="tab-btn" data-tab="memory" onclick="switchGameTab('memory')">🃏 Lật Hình</button>
+    <button class="tab-btn" data-tab="xinxam" onclick="switchGameTab('xinxam')">🎋 Xin Xăm</button>
+    <button class="tab-btn" data-tab="wheel" onclick="switchGameTab('wheel')">🎡 Vòng Quay</button>
+    <button class="tab-btn" data-tab="author" onclick="switchGameTab('author')">👤 Tác Giả</button>
+  </div>
+
+  <!-- PANEL 1: BÓNG ĐÈN -->
+  <div class="game-panel active" id="panel-bulb">
+    <div class="panel-title">Đèn Lồng May Mắn (0 - 9)</div>
+    <div class="panel-sub" id="bulbSub">Mỗi vé 0.1 CORE • Chọn nhiều bóng • Trúng 1 ăn 9</div>
+    <div class="toolbar-row">
+      <span class="odds-chip">Tỷ lệ: 1 ăn 9</span>
+      <button class="small-btn" onclick="clearBulbBets()">Xóa cược</button>
+    </div>
+    <div class="bulb-ring" id="bulbRing">
+      <button class="bulb-center-btn" id="spinBulbBtn" onclick="startBulbSpin()">QUAY SỐ</button>
+    </div>
+  </div>
+
+  <!-- PANEL 2: BẦU CUA -->
+  <div class="game-panel" id="panel-baucua">
+    <div class="panel-title">Lắc Bầu Cua Web3</div>
+    <div class="panel-sub" id="baucuaSub">Mỗi ô 0.1 CORE • Trúng 1 mặt x2, 2 mặt x3, 3 mặt x4</div>
+    <div class="toolbar-row">
+      <span class="odds-chip">Tỷ lệ: 1 ăn 1 / mặt</span>
+      <button class="small-btn" onclick="clearBaucuaBets()">Xóa cược</button>
+    </div>
+    <div class="bc-grid" id="baucuaGrid"></div>
+    <div class="bc-dice-row">
+      <div class="bc-die" id="bc-dice-1">❓</div>
+      <div class="bc-die" id="bc-dice-2">❓</div>
+      <div class="bc-die" id="bc-dice-3">❓</div>
+    </div>
+    <button class="primary-play-btn" id="spinBaucuaBtn" onclick="startBaucuaSpin()">🎲 Lắc Bầu Cua</button>
+  </div>
+
+  <!-- PANEL 3: SỐ ĐỀ -->
+  <div class="game-panel" id="panel-de">
+    <div class="panel-title">Số Đề Siêu Tốc (01 - 99)</div>
+    <div class="panel-sub" id="deSub">0.1 CORE / số • Trúng 1 ăn 80</div>
+    <div class="toolbar-row">
+      <span style="font-size:12px; font-weight:800;">Đã chọn: <span id="deCount" style="color:#34d399;">0</span> số (<span id="deTotal" style="color:#fbbf24;">0 CORE</span>)</span>
+      <button class="small-btn" onclick="clearDeBets()">Xóa chọn</button>
+    </div>
+    <div class="num-grid-10" id="deGrid"></div>
+    <div style="margin-top:8px; font-size:13px; font-weight:900;">Kết quả lồng cầu: <span id="deResultBall" style="color:#f43f5e; font-size:18px;">--</span></div>
+    <button class="primary-play-btn" id="spinDeBtn" onclick="startDeSpin()">🎯 Quay Số Đề</button>
+  </div>
+
+  <!-- PANEL 4: VIETLOTT 6/55 -->
+  <div class="game-panel" id="panel-vietlott">
+    <div class="panel-title">Vietlott Power 6/55</div>
+    <div class="panel-sub" id="vietlottSub">Vé 0.1 CORE • Chọn đủ 6 số (01 - 55) • Jackpot x1000</div>
+    <div class="toolbar-row">
+      <button class="small-btn" onclick="autoPickVietlott()">⚡ Chọn nhanh 6 số</button>
+      <span style="font-size:12px; font-weight:800;"><span id="vCount">0</span>/6 số</span>
+      <button class="small-btn" onclick="clearVietlott()">Xóa</button>
+    </div>
+    <div class="num-grid-10" id="vietlottGrid"></div>
+    <div class="v-ball-row">
+      <div class="v-ball" id="vball-0">?</div>
+      <div class="v-ball" id="vball-1">?</div>
+      <div class="v-ball" id="vball-2">?</div>
+      <div class="v-ball" id="vball-3">?</div>
+      <div class="v-ball" id="vball-4">?</div>
+      <div class="v-ball" id="vball-5">?</div>
+    </div>
+    <button class="primary-play-btn" id="spinVietlottBtn" onclick="startVietlottSpin()">🎫 Quay Vietlott 6/55</button>
+  </div>
+
+  <!-- PANEL 5: MEGA 6/45 -->
+  <div class="game-panel" id="panel-v45">
+    <div class="panel-title">Vietlott Mega 6/45</div>
+    <div class="panel-sub" id="v45Sub">Vé 0.1 CORE • Chọn đủ 6 số (01 - 45) • Jackpot x500</div>
+    <div class="toolbar-row">
+      <button class="small-btn" onclick="autoPickV45()">⚡ Chọn nhanh 6 số</button>
+      <span style="font-size:12px; font-weight:800;"><span id="v45Count">0</span>/6 số</span>
+      <button class="small-btn" onclick="clearV45()">Xóa</button>
+    </div>
+    <div class="num-grid-10" id="v45Grid"></div>
+    <div class="v-ball-row">
+      <div class="v-ball" id="v45ball-0">?</div>
+      <div class="v-ball" id="v45ball-1">?</div>
+      <div class="v-ball" id="v45ball-2">?</div>
+      <div class="v-ball" id="v45ball-3">?</div>
+      <div class="v-ball" id="v45ball-4">?</div>
+      <div class="v-ball" id="v45ball-5">?</div>
+    </div>
+    <button class="primary-play-btn" id="spinV45Btn" onclick="startV45Spin()">🔴 Quay Mega 6/45</button>
+  </div>
+
+  <!-- PANEL 6: XSKT -->
+  <div class="game-panel" id="panel-xskt">
+    <div class="panel-title">Xổ Số Kiến Thiết</div>
+    <div class="panel-sub" id="xsktSub">Vé 0.1 CORE • Đuôi 2 số G8 x10 • 4 số ĐB x50 • Trọn 6 số x1000</div>
+    <div style="display:flex; justify-content:center; align-items:center; gap:8px; margin:8px 0;">
+      <input type="text" id="xsktInput" class="xskt-input" maxlength="6" value="225824" oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+      <button class="small-btn" onclick="randomXskt()">🎲 Đổi vé</button>
+    </div>
+    <button class="primary-play-btn" id="spinXsktBtn" onclick="startXsktSpin()">🏛️ Mở Thưởng XSKT</button>
+    <table class="xskt-table" id="xsktTable" style="display:none;">
+      <thead><tr><th colspan="2">BẢNG KẾT QUẢ MỞ THƯỞNG</th></tr></thead>
+      <tbody>
+        <tr><td>Giải Tám</td><td id="xsktG8" style="color:#dc2626; font-weight:900;">--</td></tr>
+        <tr><td>Giải Bảy</td><td id="xsktG7">---</td></tr>
+        <tr><td>Giải Sáu</td><td id="xsktG6">----</td></tr>
+        <tr><td>Giải Năm</td><td id="xsktG5">----</td></tr>
+        <tr><td>Giải Tư</td><td id="xsktG4">-----</td></tr>
+        <tr><td>Giải Ba</td><td id="xsktG3">-----</td></tr>
+        <tr><td>Giải Nhì</td><td id="xsktG2">-----</td></tr>
+        <tr><td>Giải Nhất</td><td id="xsktG1">-----</td></tr>
+        <tr><td>Đặc Biệt</td><td id="xsktDB" style="color:#dc2626; font-weight:900; font-size:15px;">------</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- PANEL 7: PIKACHU -->
+  <div class="game-panel" id="panel-pikachu">
+    <div class="panel-title">Pikachu Nối Thú (60s)</div>
+    <div class="panel-sub" id="pkSub">Vé 0.1 CORE • Ghép hết 14 cặp trước khi hết giờ • Thưởng x3</div>
+    <div class="toolbar-row">
+      <span style="font-size:12px; font-weight:900; color:#f43f5e;">⏱️ <span id="pkTimer">60</span>s</span>
+      <span style="font-size:12px; font-weight:900; color:#38bdf8;">🧩 Còn: <span id="pkLeft">14</span> cặp</span>
+      <div>
+        <button class="small-btn" onclick="pkHint()">💡 Gợi ý</button>
+        <button class="small-btn" onclick="pkShuffle()">🔀 Đảo</button>
+      </div>
+    </div>
+    <div class="pk-grid" id="pkGrid"></div>
+    <button class="primary-play-btn" id="startPkBtn" onclick="startPikachuGame()">⚡ Bắt Đầu Pikachu</button>
+  </div>
+
+  <!-- PANEL 8: XẾP GẠCH -->
+  <div class="game-panel" id="panel-tetris">
+    <div class="panel-title">Xếp Gạch Cổ Điển (Tetris)</div>
+    <div class="panel-sub" id="tetrisSub">Vé 0.1 CORE • Xóa từ 2 hàng trở lên nhận thưởng theo số hàng!</div>
+    <div class="toolbar-row">
+      <span style="font-size:12px; font-weight:900; color:#fbbf24;">⭐ Điểm: <span id="tetrisScore">0</span></span>
+      <span style="font-size:12px; font-weight:900; color:#f472b6;">🧱 Hàng xóa: <span id="tetrisLines">0</span></span>
+    </div>
+    <div class="tetris-board" id="tetrisBoard"></div>
+    <div class="tetris-pad">
+      <button class="pad-btn" onclick="tetrisMove(-1)">◀</button>
+      <button class="pad-btn" onclick="tetrisRotate()">🔄 Xoay</button>
+      <button class="pad-btn" onclick="tetrisMove(1)">▶</button>
+      <button class="pad-btn" style="grid-column: span 3;" onclick="tetrisDrop()">⬇ Thả Nhanh</button>
+    </div>
+    <button class="primary-play-btn" id="startTetrisBtn" onclick="startTetrisGame()">🧱 Bắt Đầu Xếp Gạch</button>
+  </div>
+
+  <!-- PANEL 9: LẬT HÌNH -->
+  <div class="game-panel" id="panel-memory">
+    <div class="panel-title">Lật Hình Trí Nhớ (60s)</div>
+    <div class="panel-sub" id="memorySub">Vé 0.1 CORE • Lật hết 8 cặp trước khi hết giờ • Thưởng x3</div>
+    <div class="toolbar-row">
+      <span style="font-size:12px; font-weight:900; color:#f43f5e;">⏱️ <span id="memoryTimer">60</span>s</span>
+      <span style="font-size:12px; font-weight:900; color:#34d399;">🃏 Còn: <span id="memoryLeft">8</span> cặp</span>
+    </div>
+    <div class="memory-grid" id="memoryGrid"></div>
+    <button class="primary-play-btn" id="startMemoryBtn" onclick="startMemoryGame()">🃏 Bắt Đầu Lật Hình</button>
+  </div>
+
+  <!-- PANEL 10: XIN XĂM -->
+  <div class="game-panel" id="panel-xinxam">
+    <div class="panel-title">Gieo Quẻ Xin Xăm (1 - 500)</div>
+    <div class="panel-sub" id="xinxamSub">Phí xin quẻ 0.1 CORE • Rút quẻ nhận lộc 1.5x</div>
+    <div style="text-align:center;">
+      <div class="bamboo-box" onclick="startXinXam()">
+        <div class="bamboo-icon" id="bambooIcon">🎋</div>
+        <div class="xam-badge" id="xamBadge">#88</div>
+      </div>
+    </div>
+    <button class="primary-play-btn" id="xinXamBtn" onclick="startXinXam()">🎋 Gieo Quẻ Xin Xăm</button>
+    <div id="xamResultCard" style="display:none; margin-top:10px; background:var(--bg-sub); border:1px dashed #fbbf24; border-radius:10px; padding:10px; text-align:left; font-size:13px; line-height:1.5;">
+      <div id="xamTitleText" style="font-weight:900; color:#fde047;"></div>
+      <div id="xamPoemText" style="font-style:italic; color:#7dd3fc; margin:4px 0;"></div>
+      <div id="xamAdviceText" style="color:#6ee7b7;"></div>
+    </div>
+  </div>
+
+  <!-- PANEL 11: VÒNG QUAY -->
+  <div class="game-panel" id="panel-wheel">
+    <div class="panel-title">Vòng Quay Nhân Hệ Số</div>
+    <div class="panel-sub" id="wheelSub">Giá vé: 0.1 CORE • Hệ số từ 0.1x đến 50x</div>
+    <div class="wheel-wrap">
+      <div class="wheel-pointer"></div>
+      <canvas id="wheelCanvas" width="290" height="290"></canvas>
+      <div class="wheel-center" id="wheelCenterBtn" onclick="spinWheelGame()">QUAY</div>
+    </div>
+    <button class="primary-play-btn" id="spinWheelBtn" onclick="spinWheelGame()">🎡 Quay Vòng May Mắn</button>
+  </div>
+
+  <!-- PANEL 12: TÁC GIẢ -->
+  <div class="game-panel" id="panel-author">
+    <div class="panel-title">Thông Tin Tác Giả & Hỗ Trợ</div>
+    <div style="background:var(--bg-sub); border-radius:10px; padding:12px; text-align:left; font-size:13px; line-height:1.8; margin-bottom:8px;">
+      <div>• Tác giả: <strong style="color:#fde047;">Bùi Thế Bảo</strong></div>
+      <div>• Liên hệ / Zalo: <strong style="color:#fde047;">0842763138</strong></div>
+      <div>• Hợp đồng Quỹ Nhà Cái: <code style="color:#34d399; font-size:11px;">0xe7a1917cBdDFb088bEE9e5AaBb892540dC3808fd</code></div>
+    </div>
+    <button class="small-btn" style="width:100%; padding:10px; background:#d97706; color:#fff;" onclick="toggleTeaBox()">☕ Mời trà đá tác giả ❤️</button>
+    <div id="teaBox" style="display:none; margin-top:10px; text-align:center;">
+      <div style="font-size:12px; color:#fde047; font-weight:800; margin-bottom:6px;">MB Bank • STK: 0842763138</div>
+      <img src="https://img.vietqr.io/image/MB-0842763138-compact2.png" alt="VietQR MB Bank" style="width:170px; height:170px; border-radius:10px; border:3px solid #fbbf24; background:#fff; padding:4px;" />
+    </div>
+  </div>
+
+  <!-- STATUS BANNER -->
+  <div class="status-banner" id="resultBox">Kết nối ví OKX / Web3 để bắt đầu đặt cược CORE!</div>
+
+  <!-- STATS & BLOCKCHAIN LOG -->
+  <div class="stats-strip">
+    <div>Lượt<br><span id="statRolls" style="color:#f8fafc;">0</span></div>
+    <div>Thắng<br><span id="statWins" style="color:#34d399;">0</span></div>
+    <div>Thua<br><span id="statLosses" style="color:#f43f5e;">0</span></div>
+    <div>Lãi ròng<br><span id="statNet" style="color:#fbbf24;">0 CORE</span></div>
+  </div>
+
+  <div class="log-feed" id="logBox">
+    <div>--- Nhật ký giao dịch Core Mainnet ---</div>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // CẤU HÌNH SMART CONTRACT & CORE MAINNET (CHAIN ID: 1116 / 0x45c)
+  // =========================================================================
+  const CONTRACT_ADDRESS = "0xe7a1917cBdDFb088bEE9e5AaBb892540dC3808fd";
+  const CONTRACT_ABI = [
+    "function placeBet(string memory gameName) external payable",
+    "function claimPrize(uint256 amount, string memory gameName) external",
+    "function getHouseBalance() external view returns (uint256)",
+    "function owner() external view returns (address)",
+    "function withdraw(uint256 amount) external",
+    "function withdrawAll() external",
+    "function depositFund() external payable"
+  ];
+
+  const CORE_CHAIN_ID_HEX = "0x45c";
+  const CORE_RPCS = [
+    "https://rpc.coredao.org",
+    "https://rpc-core.icecreamswap.com",
+    "https://1rpc.io/core"
+  ];
+
+  const CORE_NETWORK_PARAMS = {
+    chainId: CORE_CHAIN_ID_HEX,
+    chainName: "Core Blockchain Mainnet",
+    nativeCurrency: { name: "CORE", symbol: "CORE", decimals: 18 },
+    rpcUrls: CORE_RPCS,
+    blockExplorerUrls: ["https://scan.coredao.org"]
+  };
+
+  const STORAGE_KEYS = {
+    LOSS_LEDGER: "core_hub_loss_ledger_v2",
+    CLAIM_QUEUE: "core_hub_claim_queue_v2",
+    YT_CONFIG: "core_hub_yt_cfg_v2",
+    YT_CLAIMED: "core_hub_yt_claimed_v2"
+  };
+
+  let provider = null;
+  let signer = null;
+  let gameContract = null;
+  let userAddress = null;
+  let contractOwnerAddress = "";
+  let isOwnerConnected = false;
+  let currentTicketPrice = 0.1;
+  let isSpinningGlobal = false;
+  let currentLang = "vi";
+  let soundEnabled = true;
+
+  const stats = { rolls: 0, wins: 0, losses: 0, net: 0, logs: [] };
+
+  // =========================================================================
+  // ÂM THANH AN TOÀN (WEB AUDIO API)
+  // =========================================================================
+  let audioCtx = null;
+  let spinMusicTimer = null;
+
+  function getAudioCtx() {
+    if (!soundEnabled) return null;
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function playTone(freq = 540, dur = 0.06, gainLevel = 0.05) {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    try {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(gainLevel, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + dur);
+    } catch (_) {}
+  }
+
+  function startSpinMusic() {
+    stopSpinMusic();
+    if (!soundEnabled) return;
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    let i = 0;
+    spinMusicTimer = setInterval(() => {
+      playTone(notes[i % notes.length], 0.09, 0.035);
+      i++;
+    }, 125);
+  }
+
+  function stopSpinMusic() {
+    if (spinMusicTimer) {
+      clearInterval(spinMusicTimer);
+      spinMusicTimer = null;
+    }
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    if (!soundEnabled) stopSpinMusic();
+    document.getElementById("soundToggleBtn").textContent = soundEnabled
+      ? (currentLang === "en" ? "🔊 Sound" : "🔊 Âm")
+      : (currentLang === "en" ? "🔇 Muted" : "🔇 Tắt");
+  }
+
+  // =========================================================================
+  // ĐA NGÔN NGỮ (VI / EN) & TIỆN ÍCH HIỂN THỊ
+  // =========================================================================
+  const TAB_LABELS = {
+    bulb: { vi: "💡 Bóng Đèn", en: "💡 Bulbs" },
+    baucua: { vi: "🏮 Bầu Cua", en: "🏮 Bau Cua" },
+    de: { vi: "🎲 Số Đề", en: "🎲 2D Lotto" },
+    vietlott: { vi: "🎫 Vietlott", en: "🎫 Power 6/55" },
+    v45: { vi: "🔴 Mega", en: "🔴 Mega 6/45" },
+    xskt: { vi: "🏛️ XSKT", en: "🏛️ Lottery" },
+    pikachu: { vi: "⚡ Pikachu", en: "⚡ Pikachu" },
+    tetris: { vi: "🧱 Xếp Gạch", en: "🧱 Tetris" },
+    memory: { vi: "🃏 Lật Hình", en: "🃏 Memory" },
+    xinxam: { vi: "🎋 Xin Xăm", en: "🎋 Fortune" },
+    wheel: { vi: "🎡 Vòng Quay", en: "🎡 Wheel" },
+    author: { vi: "👤 Tác Giả", en: "👤 Author" }
+  };
+
+  function toggleLanguage() {
+    currentLang = currentLang === "vi" ? "en" : "vi";
+    document.getElementById("langToggleBtn").textContent = currentLang === "vi" ? "🇻🇳 VI" : "🇬🇧 EN";
+    document.getElementById("soundToggleBtn").textContent = soundEnabled
+      ? (currentLang === "en" ? "🔊 Sound" : "🔊 Âm")
+      : (currentLang === "en" ? "🔇 Muted" : "🔇 Tắt");
+
+    document.getElementById("mainTitle").textContent = currentLang === "en" ? "Web3 CORE Game Mall" : "Siêu Thị Game Web3 CORE";
+    document.getElementById("userBalLabel").textContent = currentLang === "en" ? "Your Wallet Balance" : "Số dư Ví của bạn";
+    document.getElementById("houseBalLabel").textContent = currentLang === "en" ? "House Vault (Contract)" : "Quỹ Nhà Cái (Contract)";
+    document.getElementById("refreshBtn").textContent = currentLang === "en" ? "🔄 Refresh" : "🔄 Làm mới số dư";
+    document.getElementById("tierLabel").textContent = currentLang === "en" ? "🪙 Bet / Ticket Tier:" : "🪙 Mức giá cược / vé:";
+    document.getElementById("cashbackTitle").textContent = currentLang === "en" ? "🆘 50% Loss Relief" : "🆘 Hoàn Cứu Trợ 50% Thua";
+    document.getElementById("requestCashbackBtn").textContent = currentLang === "en" ? "🙏 Claim 50% Lost CORE" : "🙏 Xin lại 50% CORE đã thua";
+    document.getElementById("ytTitle").textContent = currentLang === "en" ? "🎬 Low CORE? Earn on YouTube" : "🎬 Ví Ít CORE? Cày YouTube";
+    document.getElementById("ytOpenBtn").textContent = currentLang === "en" ? "▶️ Like Video to Earn CORE" : "▶️ Like Video Kiếm CORE";
+
+    document.querySelectorAll("#tabsGrid .tab-btn").forEach(btn => {
+      const key = btn.getAttribute("data-tab");
+      if (TAB_LABELS[key]) btn.textContent = TAB_LABELS[key][currentLang];
+    });
+
+    if (!userAddress) {
+      document.getElementById("connectWalletBtn").textContent = currentLang === "en" ? "🦊 Connect OKX / Web3 Wallet" : "🦊 Kết Nối Ví OKX / Web3";
+      document.getElementById("walletAddressText").textContent = currentLang === "en" ? "Not connected" : "Chưa kết nối";
+    }
+    updateAllTierTexts();
+    refreshCashbackUI();
+  }
+
+  function formatCore(val) {
+    const n = parseFloat(val || 0);
+    if (isNaN(n)) return "0 CORE";
+    return n.toFixed(4).replace(/\.?0+$/, "") + " CORE";
+  }
+
+  function shortAddr(addr) {
+    if (!addr || addr.length < 10) return addr || "--";
+    return addr.slice(0, 6) + "..." + addr.slice(-4);
+  }
+
+  function setStatus(text, color = "#fde68a") {
+    const el = document.getElementById("resultBox");
+    el.style.color = color;
+    el.textContent = text;
+  }
+
+  function appendLog(msg) {
+    const time = new Date().toLocaleTimeString();
+    stats.logs.push(`[${time}] ${msg}`);
+    const box = document.getElementById("logBox");
+    box.innerHTML = `<div>--- Nhật ký giao dịch Core Mainnet ---</div>` +
+      stats.logs.slice(-15).reverse().map(l => `<div>${l}</div>`).join("");
+  }
+
+  function updateClock() {
+    document.getElementById("clockDisplay").textContent = new Date().toLocaleString(currentLang === "en" ? "en-US" : "vi-VN");
+  }
+  setInterval(updateClock, 1000);
+
+  // =========================================================================
+  // KẾT NỐI VÍ OKX / METAMASK & QUẢN TRỊ VÍ CHỦ
+  // =========================================================================
+  async function getReadProvider() {
+    if (provider) return provider;
+    for (const url of CORE_RPCS) {
+      try {
+        const p = new ethers.providers.JsonRpcProvider(url);
+        await p.getBlockNumber();
+        return p;
+      } catch (_) {}
+    }
+    return new ethers.providers.JsonRpcProvider(CORE_RPCS[0]);
+  }
+
+  async function connectWeb3Wallet() {
+    const eth = window.okxwallet || window.ethereum;
+    if (!eth) {
+      setStatus("⚠️ Không tìm thấy ví OKX / MetaMask! Hãy mở trang trong trình duyệt ví Web3.", "#f43f5e");
+      return;
+    }
+
+    try {
+      provider = new ethers.providers.Web3Provider(eth, "any");
+      await provider.send("eth_requestAccounts", []);
+
+      const net = await provider.getNetwork();
+      if (Number(net.chainId) !== 1116) {
+        try {
+          await eth.request({
+            method: "wallet_switchEthereumChain",
+            params: [{ chainId: CORE_CHAIN_ID_HEX }]
+          });
+        } catch (swErr) {
+          if (swErr.code === 4902) {
+            await eth.request({
+              method: "wallet_addEthereumChain",
+              params: [CORE_NETWORK_PARAMS]
+            });
+          } else {
+            throw swErr;
+          }
+        }
+        provider = new ethers.providers.Web3Provider(eth, "any");
+      }
+
+      signer = provider.getSigner();
+      userAddress = await signer.getAddress();
+      gameContract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+
+      try {
+        contractOwnerAddress = await gameContract.owner();
+      } catch (_) {}
+
+      isOwnerConnected = Boolean(
+        userAddress &&
+        contractOwnerAddress &&
+        userAddress.toLowerCase() === contractOwnerAddress.toLowerCase()
+      );
+
+      const btn = document.getElementById("connectWalletBtn");
+      document.getElementById("walletAddressText").textContent = shortAddr(userAddress);
+
+      if (isOwnerConnected) {
+        btn.textContent = "👑 Đã kết nối Ví Chủ (Owner)";
+        btn.className = "connect-btn owner-connected";
+        document.getElementById("ownerRoleBadge").style.display = "inline-block";
+        document.getElementById("ownerVaultPanel").style.display = "block";
+        document.getElementById("ownerWalletAddrText").textContent = contractOwnerAddress;
+        setStatus("👑 Chào Ví Chủ! Bạn có thể nạp/rút CORE quỹ nhà cái & duyệt hoàn 50%.", "#fda4af");
+      } else {
+        btn.textContent = "✅ Đã kết nối Ví OKX";
+        btn.className = "connect-btn connected";
+        document.getElementById("ownerRoleBadge").style.display = "none";
+        document.getElementById("ownerVaultPanel").style.display = "none";
+        setStatus("✅ Đã kết nối ví thành công! Chọn trò chơi và đặt cược CORE.", "#34d399");
+      }
+
+      await refreshBalances();
+      refreshCashbackUI();
+      loadYoutubeMissionUI();
+
+      if (!eth._boundCoreHub) {
+        eth._boundCoreHub = true;
+        eth.on("accountsChanged", () => connectWeb3Wallet());
+        eth.on("chainChanged", () => {
+          provider = null;
+          connectWeb3Wallet();
+        });
+      }
+    } catch (err) {
+      setStatus("❌ Kết nối ví thất bại: " + (err.reason || err.message || ""), "#f43f5e");
+    }
+  }
+
+  async function refreshBalances() {
+    document.getElementById("houseShortAddr").textContent = `HĐ: ${shortAddr(CONTRACT_ADDRESS)}`;
+    try {
+      const readP = await getReadProvider();
+      if (userAddress) {
+        const uBal = await readP.getBalance(userAddress);
+        document.getElementById("balance").textContent = formatCore(ethers.utils.formatEther(uBal));
+      }
+      const hBal = await readP.getBalance(CONTRACT_ADDRESS);
+      const formattedHouse = formatCore(ethers.utils.formatEther(hBal));
+      document.getElementById("houseBalance").textContent = formattedHouse;
+      document.getElementById("ownerContractBalanceText").textContent = formattedHouse;
+    } catch (err) {
+      console.warn("Lỗi đọc số dư:", err);
+    }
+  }
+
+  async function executeBetOnChain(betCore, gameName) {
+    if (!signer || !userAddress || !gameContract) {
+      setStatus("⚠️ Vui lòng kết nối ví OKX / Web3 trước khi đặt cược!", "#f43f5e");
+      return false;
+    }
+    try {
+      const cleanAmt = Number(betCore).toFixed(6).replace(/\.?0+$/, "") || "0";
+      const wei = ethers.utils.parseEther(cleanAmt);
+      setStatus(`⏳ Vui lòng xác nhận giao dịch cược ${formatCore(cleanAmt)} trên ví...`, "#fbbf24");
+      const tx = await gameContract.placeBet(gameName, { value: wei });
+      setStatus("⛓️ Đang xác nhận giao dịch trên Core Mainnet...", "#38bdf8");
+      await tx.wait();
+      await refreshBalances();
+      return true;
+    } catch (err) {
+      setStatus("❌ Giao dịch đặt cược bị hủy hoặc lỗi mạng.", "#f43f5e");
+      return false;
+    }
+  }
+
+  async function executePayoutOnChain(winCore, gameName) {
+    if (winCore <= 0) return;
+    try {
+      const cleanAmt = Number(winCore).toFixed(6).replace(/\.?0+$/, "") || "0";
+      const wei = ethers.utils.parseEther(cleanAmt);
+      setStatus(`🎉 Thắng ${formatCore(cleanAmt)}! Đang nhận thưởng từ Quỹ Nhà Cái...`, "#34d399");
+      const tx = await gameContract.claimPrize(wei, gameName);
+      await tx.wait();
+      await refreshBalances();
+      setStatus(`✅ Đã nhận thành công +${formatCore(cleanAmt)} về ví!`, "#34d399");
+    } catch (err) {
+      setStatus(`⚠️ Trúng ${formatCore(winCore)} nhưng chưa hoàn tất giao dịch nhận thưởng.`, "#fbbf24");
+    }
+  }
+
+  async function ownerDepositCore() {
+    if (!signer || !userAddress) {
+      setStatus("⚠️ Hãy kết nối Ví Chủ trước.", "#f43f5e");
+      return;
+    }
+    const amt = parseFloat(document.getElementById("ownerCoreAmountInput").value || "0");
+    if (isNaN(amt) || amt <= 0) return;
+    try {
+      const wei = ethers.utils.parseEther(amt.toString());
+      setStatus(`⏳ Đang nạp ${formatCore(amt)} vào Quỹ Nhà Cái...`, "#fbbf24");
+      let tx;
+      try {
+        tx = await gameContract.depositFund({ value: wei });
+      } catch (_) {
+        tx = await gameContract.placeBet("OwnerDeposit", { value: wei });
+      }
+      await tx.wait();
+      await refreshBalances();
+      setStatus(`✅ Đã nạp +${formatCore(amt)} vào Quỹ Nhà Cái!`, "#34d399");
+      appendLog(`Ví Chủ nạp quỹ +${formatCore(amt)}`);
+    } catch (err) {
+      setStatus("❌ Nạp quỹ thất bại: " + (err.reason || err.message || ""), "#f43f5e");
+    }
+  }
+
+  async function ownerWithdrawCore() {
+    if (!signer || !isOwnerConnected) {
+      setStatus("⚠️ Chỉ Ví Chủ mới có quyền rút quỹ!", "#f43f5e");
+      return;
+    }
+    const amt = parseFloat(document.getElementById("ownerCoreAmountInput").value || "0");
+    if (isNaN(amt) || amt <= 0) return;
+    try {
+      const wei = ethers.utils.parseEther(amt.toString());
+      setStatus(`⏳ Đang rút ${formatCore(amt)} về Ví Chủ...`, "#fbbf24");
+      let tx;
+      try {
+        tx = await gameContract.withdraw(wei);
+      } catch (_) {
+        tx = await gameContract.claimPrize(wei, "OwnerWithdraw");
+      }
+      await tx.wait();
+      await refreshBalances();
+      setStatus(`✅ Đã rút ${formatCore(amt)} về Ví Chủ!`, "#34d399");
+      appendLog(`Ví Chủ rút quỹ -${formatCore(amt)}`);
+    } catch (err) {
+      setStatus("❌ Rút quỹ thất bại: " + (err.reason || err.message || ""), "#f43f5e");
+    }
+  }
+
+  // =========================================================================
+  // HOÀN CỨU TRỢ 50% SỐ CORE ĐÃ THUA & YOUTUBE EARN
+  // =========================================================================
+  function getLossLedger() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.LOSS_LEDGER) || "{}"); } catch (_) { return {}; }
+  }
+  function saveLossLedger(data) {
+    localStorage.setItem(STORAGE_KEYS.LOSS_LEDGER, JSON.stringify(data));
+  }
+  function getClaimQueue() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.CLAIM_QUEUE) || "[]"); } catch (_) { return []; }
+  }
+  function saveClaimQueue(q) {
+    localStorage.setItem(STORAGE_KEYS.CLAIM_QUEUE, JSON.stringify(q));
+  }
+
+  function recordGameStats(gameName, betCore, winCore) {
+    stats.rolls += 1;
+    const diff = winCore - betCore;
+    stats.net += diff;
+    if (winCore > 0) stats.wins += 1;
+    else stats.losses += 1;
+
+    document.getElementById("statRolls").textContent = stats.rolls;
+    document.getElementById("statWins").textContent = stats.wins;
+    document.getElementById("statLosses").textContent = stats.losses;
+    const netEl = document.getElementById("statNet");
+    netEl.textContent = (stats.net >= 0 ? "+" : "") + formatCore(stats.net);
+    netEl.style.color = stats.net >= 0 ? "#34d399" : "#f43f5e";
+
+    const key = (userAddress || "guest").toLowerCase();
+    const ledger = getLossLedger();
+    if (!ledger[key]) ledger[key] = { netLoss: 0 };
+    ledger[key].netLoss = Math.max(0, Number((ledger[key].netLoss + (betCore - winCore)).toFixed(6)));
+    saveLossLedger(ledger);
+    refreshCashbackUI();
+
+    appendLog(`[${gameName}] Cược ${formatCore(betCore)} → Nhận ${formatCore(winCore)}`);
+  }
+
+  function refreshCashbackUI() {
+    const key = (userAddress || "guest").toLowerCase();
+    const ledger = getLossLedger();
+    const netLoss = Number((ledger[key]?.netLoss || 0).toFixed(4));
+    const refund50 = Number((netLoss * 0.5).toFixed(4));
+
+    document.getElementById("lostCoreSummaryText").textContent = currentLang === "en"
+      ? `Net lost: ${formatCore(netLoss)} • 50% Back: ${formatCore(refund50)}`
+      : `Đã thua ròng: ${formatCore(netLoss)} • Nhận lại 50%: ${formatCore(refund50)}`;
+
+    renderOwnerClaimQueue();
+  }
+
+  async function request50PercentLossRefund() {
+    if (!userAddress) {
+      setStatus("⚠️ Vui lòng kết nối ví trước khi xin hoàn 50% CORE đã thua!", "#f43f5e");
+      return;
+    }
+    const key = userAddress.toLowerCase();
+    const ledger = getLossLedger();
+    const netLoss = Number((ledger[key]?.netLoss || 0).toFixed(4));
+    const refund50 = Number((netLoss * 0.5).toFixed(4));
+
+    if (refund50 <= 0) {
+      setStatus("ℹ️ Ví của bạn hiện chưa có khoản lỗ ròng để xin hoàn 50%.", "#38bdf8");
+      return;
+    }
+
+    const queue = getClaimQueue();
+    const idx = queue.findIndex(x => x.wallet.toLowerCase() === key && x.status === "pending");
+    if (idx >= 0) {
+      queue[idx].amount = refund50;
+      queue[idx].time = new Date().toLocaleTimeString();
+    } else {
+      queue.push({
+        id: "CB-" + Date.now(),
+        wallet: userAddress,
+        amount: refund50,
+        status: "pending",
+        time: new Date().toLocaleTimeString()
+      });
+    }
+    saveClaimQueue(queue);
+    renderOwnerClaimQueue();
+
+    if (isOwnerConnected && signer) {
+      const req = getClaimQueue().find(x => x.wallet.toLowerCase() === key && x.status === "pending");
+      if (req) await approveCashbackRequest(req.id);
+    } else {
+      setStatus(`📨 Đã gửi yêu cầu xin hoàn 50% (${formatCore(refund50)}) cho Ví Chủ duyệt!`, "#38bdf8");
+      appendLog(`Yêu cầu hoàn 50%: ${shortAddr(userAddress)} (${formatCore(refund50)})`);
+    }
+  }
+
+  async function approveCashbackRequest(reqId) {
+    if (!isOwnerConnected || !signer) return;
+    const queue = getClaimQueue();
+    const item = queue.find(x => x.id === reqId && x.status === "pending");
+    if (!item) return;
+
+    await executePayoutOnChain(item.amount, "Hoan50PhanTram");
+    item.status = "approved";
+    saveClaimQueue(queue);
+
+    const ledger = getLossLedger();
+    const wKey = item.wallet.toLowerCase();
+    if (ledger[wKey]) {
+      ledger[wKey].netLoss = Math.max(0, Number((ledger[wKey].netLoss - item.amount * 2).toFixed(6)));
+      saveLossLedger(ledger);
+    }
+    refreshCashbackUI();
+    appendLog(`Ví Chủ duyệt hoàn 50%: +${formatCore(item.amount)} cho ${shortAddr(item.wallet)}`);
+  }
+
+  function renderOwnerClaimQueue() {
+    const list = document.getElementById("ownerClaimQueueList");
+    if (!list) return;
+    const pending = getClaimQueue().filter(x => x.status === "pending");
+    if (pending.length === 0) {
+      list.textContent = "Chưa có yêu cầu hoàn 50% nào.";
+      return;
+    }
+    list.innerHTML = pending.map(item => `
+      <div class="claim-row">
+        <div>
+          <strong>${shortAddr(item.wallet)}</strong> • <span style="color:#fde047;">${formatCore(item.amount)}</span>
+          <div style="font-size:10px; color:#94a3b8;">Lúc ${item.time}</div>
+        </div>
+        <button class="btn-deposit" onclick="approveCashbackRequest('${item.id}')">✅ Duyệt Chuyển</button>
+      </div>
+    `).join("");
+  }
+
+  // YOUTUBE MISSION
+  function getYoutubeConfig() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEYS.YT_CONFIG) || "null") || {
+        channelUrl: "https://www.youtube.com/@CoreDAO_Org",
+        videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+      };
+    } catch (_) {
+      return { channelUrl: "https://www.youtube.com/@CoreDAO_Org", videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" };
+    }
+  }
+
+  function loadYoutubeMissionUI() {
+    const cfg = getYoutubeConfig();
+    document.getElementById("ytChannelUrlInput").value = cfg.channelUrl;
+    document.getElementById("ytVideoUrlInput").value = cfg.videoUrl;
+    document.getElementById("ytChannelPreview").textContent = cfg.channelUrl;
+    document.getElementById("ytVideoPreview").textContent = cfg.videoUrl;
+    document.getElementById("ytAdminConfigBox").style.display = (!userAddress || isOwnerConnected) ? "block" : "none";
+
+    const subBtn = document.getElementById("ytSubTaskBtn");
+    const likeBtn = document.getElementById("ytLikeTaskBtn");
+    subBtn.textContent = "Sub +1 CORE";
+    subBtn.classList.remove("done");
+    subBtn.disabled = false;
+    likeBtn.textContent = "Like +0.1 CORE";
+    likeBtn.classList.remove("done");
+    likeBtn.disabled = false;
+
+    if (userAddress) {
+      const claimed = JSON.parse(localStorage.getItem(STORAGE_KEYS.YT_CLAIMED) || "{}");
+      const u = claimed[userAddress.toLowerCase()] || {};
+      if (u.sub) {
+        subBtn.textContent = "✅ Đã nhận 1 CORE";
+        subBtn.classList.add("done");
+        subBtn.disabled = true;
+      }
+      if (u.like) {
+        likeBtn.textContent = "✅ Đã nhận 0.1 CORE";
+        likeBtn.classList.add("done");
+        likeBtn.disabled = true;
+      }
+    }
+  }
+
+  function saveYoutubeLinksConfig() {
+    const channelUrl = document.getElementById("ytChannelUrlInput").value.trim() || "https://www.youtube.com";
+    const videoUrl = document.getElementById("ytVideoUrlInput").value.trim() || "https://www.youtube.com";
+    localStorage.setItem(STORAGE_KEYS.YT_CONFIG, JSON.stringify({ channelUrl, videoUrl }));
+    loadYoutubeMissionUI();
+    setStatus("✅ Đã lưu cấu hình Kênh & Video YouTube!", "#34d399");
+  }
+
+  function toggleYoutubeDrawer() {
+    playTone(620, 0.05);
+    const d = document.getElementById("ytMissionDrawer");
+    d.style.display = d.style.display === "block" ? "none" : "block";
+    loadYoutubeMissionUI();
+  }
+
+  function startYoutubeTask(type) {
+    if (!userAddress) {
+      setStatus("⚠️ Hãy kết nối ví OKX / Web3 trước để nhận thưởng CORE!", "#f43f5e");
+      return;
+    }
+    const cfg = getYoutubeConfig();
+    const url = type === "sub" ? cfg.channelUrl : cfg.videoUrl;
+    const reward = type === "sub" ? 1.0 : 0.1;
+    const btn = document.getElementById(type === "sub" ? "ytSubTaskBtn" : "ytLikeTaskBtn");
+
+    window.open(url, "_blank", "noopener,noreferrer");
+    btn.disabled = true;
+    let sec = 8;
+
+    const timer = setInterval(async () => {
+      btn.textContent = `⏳ ${sec}s...`;
+      setStatus(`🎬 Đang xác minh nhiệm vụ YouTube (${sec}s)...`, "#fbbf24");
+      sec--;
+      if (sec < 0) {
+        clearInterval(timer);
+        const claimed = JSON.parse(localStorage.getItem(STORAGE_KEYS.YT_CLAIMED) || "{}");
+        const k = userAddress.toLowerCase();
+        if (!claimed[k]) claimed[k] = {};
+        claimed[k][type] = true;
+        localStorage.setItem(STORAGE_KEYS.YT_CLAIMED, JSON.stringify(claimed));
+
+        btn.textContent = `✅ +${reward} CORE`;
+        btn.classList.add("done");
+        appendLog(`Nhiệm vụ YouTube (${type}): +${formatCore(reward)}`);
+        await executePayoutOnChain(reward, type === "sub" ? "YoutubeSub" : "YoutubeLike");
+      }
+    }, 1000);
+  }
+
+  // =========================================================================
+  // CHUYỂN TAB & MỨC CƯỢC MƯỢT MÀ
+  // =========================================================================
+  function setTicketTier(tier) {
+    if (isSpinningGlobal) return;
+    currentTicketPrice = tier;
+    playTone(580, 0.05);
+    document.querySelectorAll(".tier-pill").forEach(btn => {
+      btn.classList.toggle("active", parseFloat(btn.getAttribute("data-tier")) === tier);
+    });
+    updateAllTierTexts();
+  }
+
+  function updateAllTierTexts() {
+    const c = formatCore(currentTicketPrice);
+    document.getElementById("bulbSub").textContent = `Mỗi vé ${c} • Chọn nhiều bóng • Trúng 1 ăn 9`;
+    document.getElementById("baucuaSub").textContent = `Mỗi ô ${c} • Trúng 1 mặt x2, 2 mặt x3, 3 mặt x4`;
+    document.getElementById("deSub").textContent = `${c} / số • Trúng 1 ăn 80 (${formatCore(currentTicketPrice * 80)})`;
+    document.getElementById("vietlottSub").textContent = `Vé ${c} • Chọn đủ 6 số (01 - 55) • Jackpot x1000`;
+    document.getElementById("v45Sub").textContent = `Vé ${c} • Chọn đủ 6 số (01 - 45) • Jackpot x500`;
+    document.getElementById("xsktSub").textContent = `Vé ${c} • Đuôi 2 số G8 x10 • 4 số ĐB x50 • Trọn 6 số x1000`;
+    document.getElementById("pkSub").textContent = `Vé ${c} • Ghép hết 14 cặp trước khi hết giờ • Thưởng x3`;
+    document.getElementById("tetrisSub").textContent = `Vé ${c} • Xóa từ 2 hàng trở lên nhận thưởng theo số hàng!`;
+    document.getElementById("memorySub").textContent = `Vé ${c} • Lật hết 8 cặp trước khi hết giờ • Thưởng x3`;
+    document.getElementById("xinxamSub").textContent = `Phí xin quẻ ${c} • Rút quẻ nhận lộc 1.5x`;
+    document.getElementById("wheelSub").textContent = `Giá vé: ${c} • Hệ số từ 0.1x đến 50x`;
+    updateDeSummary();
+    drawWheel();
+  }
+
+  function switchGameTab(tabKey) {
+    if (isSpinningGlobal) return;
+    playTone(500, 0.04);
+
+    if (tabKey !== "pikachu" && pkTimer) {
+      clearInterval(pkTimer);
+      pkTimer = null;
+      pkActive = false;
+      document.getElementById("startPkBtn").disabled = false;
+    }
+    if (tabKey !== "tetris" && tetrisTimer) {
+      clearInterval(tetrisTimer);
+      tetrisTimer = null;
+      tetrisActive = false;
+      document.getElementById("startTetrisBtn").disabled = false;
+    }
+    if (tabKey !== "memory" && memTimer) {
+      clearInterval(memTimer);
+      memTimer = null;
+      memActive = false;
+      document.getElementById("startMemoryBtn").disabled = false;
+    }
+
+    document.querySelectorAll("#tabsGrid .tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.getAttribute("data-tab") === tabKey);
+    });
+    document.querySelectorAll(".game-panel").forEach(p => {
+      p.classList.toggle("active", p.id === `panel-${tabKey}`);
+    });
+    if (tabKey === "wheel") drawWheel();
+  }
+
+  function toggleTeaBox() {
+    const box = document.getElementById("teaBox");
+    box.style.display = box.style.display === "block" ? "none" : "block";
+  }
+
+  // =========================================================================
+  // GAME 1: BÓNG ĐÈN (0 - 9)
+  // =========================================================================
+  let bulbBets = {};
+
+  function initBulbRing() {
+    const ring = document.getElementById("bulbRing");
+    ring.querySelectorAll(".bulb-node").forEach(n => n.remove());
+    for (let i = 0; i < 10; i++) {
+      const angle = (i * 2 * Math.PI) / 10 - Math.PI / 2;
+      const x = 148 + 108 * Math.cos(angle) - 26;
+      const y = 148 + 108 * Math.sin(angle) - 32;
+      const node = document.createElement("div");
+      node.className = "bulb-node";
+      node.style.left = `${x}px`;
+      node.style.top = `${y}px`;
+      node.setAttribute("data-bulb", i);
+      node.onclick = () => {
+        if (isSpinningGlobal) return;
+        playTone(620, 0.04);
+        bulbBets[i] = Number(((bulbBets[i] || 0) + currentTicketPrice).toFixed(4));
+        updateBulbUI();
+      };
+      node.innerHTML = `<div class="bulb-orb">${i}</div><div class="bulb-tag" id="btag-${i}">0</div>`;
+      ring.appendChild(node);
+    }
+  }
+
+  function updateBulbUI() {
+    for (let i = 0; i < 10; i++) {
+      const node = document.querySelector(`[data-bulb="${i}"]`);
+      const tag = document.getElementById(`btag-${i}`);
+      const amt = bulbBets[i] || 0;
+      node.classList.toggle("selected", amt > 0);
+      tag.textContent = amt > 0 ? amt + " C" : "0";
+    }
+  }
+
+  function clearBulbBets() {
+    if (isSpinningGlobal) return;
+    bulbBets = {};
+    updateBulbUI();
+  }
+
+  async function startBulbSpin() {
+    if (isSpinningGlobal) return;
+    const total = Number(Object.values(bulbBets).reduce((a, b) => a + b, 0).toFixed(4));
+    if (total <= 0) {
+      setStatus("⚠️ Hãy chạm vào ít nhất 1 bóng đèn để đặt cược!", "#f43f5e");
+      return;
+    }
+    const ok = await executeBetOnChain(total, "BongDen");
+    if (!ok) return;
+
+    isSpinningGlobal = true;
+    document.getElementById("spinBulbBtn").disabled = true;
+    startSpinMusic();
+
+    const winner = Math.floor(Math.random() * 10);
+    let step = 0;
+    let idx = 0;
+
+    function tick() {
+      document.querySelectorAll(".bulb-node").forEach(n => n.classList.remove("active-spin"));
+      document.querySelector(`[data-bulb="${idx}"]`).classList.add("active-spin");
+      step++;
+      idx = (idx + 1) % 10;
+      if (step < 28 + winner) {
+        setTimeout(tick, 60);
+      } else {
+        stopSpinMusic();
+        document.querySelectorAll(".bulb-node").forEach(n => n.classList.remove("active-spin"));
+        const winNode = document.querySelector(`[data-bulb="${winner}"]`);
+        winNode.classList.add("winner");
+
+        const winAmt = Number(((bulbBets[winner] || 0) * 9).toFixed(4));
+        recordGameStats("Bóng Đèn", total, winAmt);
+
+        if (winAmt > 0) {
+          executePayoutOnChain(winAmt, "BongDen");
+        } else {
+          setStatus(`😢 Đèn số ${winner} sáng! Bạn chưa trúng lượt này (-${formatCore(total)}).`, "#f43f5e");
+        }
+
+        setTimeout(() => {
+          winNode.classList.remove("winner");
+          document.getElementById("spinBulbBtn").disabled = false;
+          isSpinningGlobal = false;
+          clearBulbBets();
+        }, 1800);
+      }
+    }
+    tick();
+  }
+
+  // =========================================================================
+  // GAME 2: BẦU CUA
+  // =========================================================================
+  const BC_LIST = [
+    { id: "nai", name: "Nai", icon: "🦌" },
+    { id: "bau", name: "Bầu", icon: "🏮" },
+    { id: "ga", name: "Gà", icon: "🐓" },
+    { id: "ca", name: "Cá", icon: "🐟" },
+    { id: "cua", name: "Cua", icon: "🦀" },
+    { id: "tom", name: "Tôm", icon: "🦐" }
+  ];
+  let bcBets = {};
+
+  function initBaucuaGrid() {
+    const grid = document.getElementById("baucuaGrid");
+    grid.innerHTML = BC_LIST.map(it => `
+      <div class="bc-card" id="bc-${it.id}" onclick="addBcBet('${it.id}')">
+        <div class="bc-icon">${it.icon}</div>
+        <div class="bc-name">${it.name}</div>
+        <div class="bc-bet" id="bc-amt-${it.id}">0</div>
+      </div>
+    `).join("");
+  }
+
+  function addBcBet(id) {
+    if (isSpinningGlobal) return;
+    playTone(600, 0.04);
+    bcBets[id] = Number(((bcBets[id] || 0) + currentTicketPrice).toFixed(4));
+    updateBcUI();
+  }
+
+  function clearBaucuaBets() {
+    if (isSpinningGlobal) return;
+    bcBets = {};
+    updateBcUI();
+  }
+
+  function updateBcUI() {
+    BC_LIST.forEach(it => {
+      const amt = bcBets[it.id] || 0;
+      document.getElementById(`bc-${it.id}`).classList.toggle("selected", amt > 0);
+      document.getElementById(`bc-amt-${it.id}`).textContent = amt > 0 ? amt + " CORE" : "0";
+    });
+  }
+
+  async function startBaucuaSpin() {
+    if (isSpinningGlobal) return;
+    const total = Number(Object.values(bcBets).reduce((a, b) => a + b, 0).toFixed(4));
+    if (total <= 0) {
+      setStatus("⚠️ Hãy chọn ít nhất 1 linh vật Bầu Cua!", "#f43f5e");
+      return;
+    }
+    const ok = await executeBetOnChain(total, "BauCua");
+    if (!ok) return;
+
+    isSpinningGlobal = true;
+    document.getElementById("spinBaucuaBtn").disabled = true;
+    startSpinMusic();
+
+    let ticks = 0;
+    const iv = setInterval(async () => {
+      const roll = [0, 1, 2].map(() => BC_LIST[Math.floor(Math.random() * 6)]);
+      document.getElementById("bc-dice-1").textContent = roll[0].icon;
+      document.getElementById("bc-dice-2").textContent = roll[1].icon;
+      document.getElementById("bc-dice-3").textContent = roll[2].icon;
+
+      if (++ticks >= 14) {
+        clearInterval(iv);
+        stopSpinMusic();
+        const counts = {};
+        roll.forEach(r => counts[r.id] = (counts[r.id] || 0) + 1);
+        let winAmt = 0;
+        Object.keys(bcBets).forEach(k => {
+          if (counts[k]) winAmt += bcBets[k] * (1 + counts[k]);
+        });
+        winAmt = Number(winAmt.toFixed(4));
+        recordGameStats("Bầu Cua", total, winAmt);
+
+        if (winAmt > 0) {
+          await executePayoutOnChain(winAmt, "BauCua");
+        } else {
+          setStatus(`😢 Kết quả: ${roll.map(x => x.name).join(" - ")}. Chưa trúng (-${formatCore(total)}).`, "#f43f5e");
+        }
+        document.getElementById("spinBaucuaBtn").disabled = false;
+        isSpinningGlobal = false;
+        clearBaucuaBets();
+      }
+    }, 95);
+  }
+
+  // =========================================================================
+  // GAME 3: SỐ ĐỀ (01 - 99)
+  // =========================================================================
+  let deSelected = {};
+
+  function initDeGrid() {
+    const g = document.getElementById("deGrid");
+    let html = "";
+    for (let i = 1; i <= 99; i++) {
+      const s = i < 10 ? "0" + i : "" + i;
+      html += `<div class="num-cell" id="de-${s}" onclick="toggleDeNum('${s}')">${s}</div>`;
+    }
+    g.innerHTML = html;
+  }
+
+  function toggleDeNum(s) {
+    if (isSpinningGlobal) return;
+    playTone(620, 0.04);
+    if (deSelected[s]) delete deSelected[s];
+    else deSelected[s] = true;
+    document.getElementById(`de-${s}`).classList.toggle("selected", !!deSelected[s]);
+    updateDeSummary();
+  }
+
+  function clearDeBets() {
+    if (isSpinningGlobal) return;
+    deSelected = {};
+    document.querySelectorAll("#deGrid .num-cell").forEach(el => el.classList.remove("selected"));
+    updateDeSummary();
+  }
+
+  function updateDeSummary() {
+    const cnt = Object.keys(deSelected).length;
+    document.getElementById("deCount").textContent = cnt;
+    document.getElementById("deTotal").textContent = formatCore(cnt * currentTicketPrice);
+  }
+
+  async function startDeSpin() {
+    if (isSpinningGlobal) return;
+    const cnt = Object.keys(deSelected).length;
+    if (cnt === 0) {
+      setStatus("⚠️ Hãy chọn ít nhất 1 con số (01 - 99)!", "#f43f5e");
+      return;
+    }
+    const total = Number((cnt * currentTicketPrice).toFixed(4));
+    const ok = await executeBetOnChain(total, "SoDe");
+    if (!ok) return;
+
+    isSpinningGlobal = true;
+    document.getElementById("spinDeBtn").disabled = true;
+    startSpinMusic();
+
+    let ticks = 0;
+    const iv = setInterval(async () => {
+      const r = Math.floor(Math.random() * 99) + 1;
+      const s = r < 10 ? "0" + r : "" + r;
+      document.getElementById("deResultBall").textContent = s;
+
+      if (++ticks >= 18) {
+        clearInterval(iv);
+        stopSpinMusic();
+        const winAmt = deSelected[s] ? Number((currentTicketPrice * 80).toFixed(4)) : 0;
+        recordGameStats("Số Đề", total, winAmt);
+        if (winAmt > 0) {
+          await executePayoutOnChain(winAmt, "SoDe");
+        } else {
+          setStatus(`😢 Lồng cầu về số ${s}. Chưa trúng (-${formatCore(total)}).`, "#f43f5e");
+        }
+        document.getElementById("spinDeBtn").disabled = false;
+        isSpinningGlobal = false;
+        clearDeBets();
+      }
+    }, 75);
+  }
+
+  // =========================================================================
+  // GAME 4 & 5: VIETLOTT 6/55 & MEGA 6/45
+  // =========================================================================
+  let v55Nums = [];
+  let v45Nums = [];
+
+  function initLottoGrid(containerId, maxNum, prefix, arrRef, countId) {
+    const g = document.getElementById(containerId);
+    let html = "";
+    for (let i = 1; i <= maxNum; i++) {
+      const s = i < 10 ? "0" + i : "" + i;
+      html += `<div class="num-cell" id="${prefix}-${s}" onclick="toggleLottoNum('${prefix}', '${s}', ${maxNum}, '${countId}')">${s}</div>`;
+    }
+    g.innerHTML = html;
+  }
+
+  function toggleLottoNum(prefix, s, maxNum, countId) {
+    if (isSpinningGlobal) return;
+    playTone(620, 0.04);
+    const arr = prefix === "v55" ? v55Nums : v45Nums;
+    const idx = arr.indexOf(s);
+    if (idx > -1) arr.splice(idx, 1);
+    else if (arr.length < 6) arr.push(s);
+    refreshLottoUI(prefix, maxNum, countId);
+  }
+
+  function refreshLottoUI(prefix, maxNum, countId) {
+    const arr = prefix === "v55" ? v55Nums : v45Nums;
+    for (let i = 1; i <= maxNum; i++) {
+      const s = i < 10 ? "0" + i : "" + i;
+      document.getElementById(`${prefix}-${s}`).classList.toggle("selected", arr.includes(s));
+    }
+    document.getElementById(countId).textContent = arr.length;
+  }
+
+  function autoPickVietlott() {
+    v55Nums = [];
+    while (v55Nums.length < 6) {
+      const r = Math.floor(Math.random() * 55) + 1;
+      const s = r < 10 ? "0" + r : "" + r;
+      if (!v55Nums.includes(s)) v55Nums.push(s);
+    }
+    refreshLottoUI("v55", 55, "vCount");
+  }
+
+  function clearVietlott() {
+    v55Nums = [];
+    refreshLottoUI("v55", 55, "vCount");
+  }
+
+  function autoPickV45() {
+    v45Nums = [];
+    while (v45Nums.length < 6) {
+      const r = Math.floor(Math.random() * 45) + 1;
+      const s = r < 10 ? "0" + r : "" + r;
+      if (!v45Nums.includes(s)) v45Nums.push(s);
+    }
+    refreshLottoUI("v45", 45, "v45Count");
+  }
+
+  function clearV45() {
+    v45Nums = [];
+    refreshLottoUI("v45", 45, "v45Count");
+  }
+
+  async function startVietlottSpin() {
+    if (isSpinningGlobal) return;
+    if (v55Nums.length < 6) {
+      setStatus("⚠️ Vui lòng chọn đủ 6 số Vietlott 6/55!", "#f43f5e");
+      return;
+    }
+    const ok = await executeBetOnChain(currentTicketPrice, "Vietlott655");
+    if (!ok) return;
+
+    isSpinningGlobal = true;
+    document.getElementById("spinVietlottBtn").disabled = true;
+    startSpinMusic();
+
+    setTimeout(async () => {
+      stopSpinMusic();
+      const win = [];
+      while (win.length < 6) {
+        const r = Math.floor(Math.random() * 55) + 1;
+        const s = r < 10 ? "0" + r : "" + r;
+        if (!win.includes(s)) win.push(s);
+      }
+      const matches = v55Nums.filter(x => win.includes(x)).length;
+      for (let i = 0; i < 6; i++) {
+        const b = document.getElementById(`vball-${i}`);
+        b.textContent = win[i];
+        b.className = v55Nums.includes(win[i]) ? "v-ball matched" : "v-ball active";
+      }
+      const mult = matches === 6 ? 1000 : matches === 5 ? 100 : matches === 4 ? 10 : matches === 3 ? 2 : 0;
+      const winAmt = Number((currentTicketPrice * mult).toFixed(4));
+      recordGameStats("Vietlott 6/55", currentTicketPrice, winAmt);
+
+      if (winAmt > 0) await executePayoutOnChain(winAmt, "Vietlott655");
+      else setStatus(`😢 Vietlott trùng ${matches}/6 số (cần từ 3 số để nhận giải).`, "#f43f5e");
+
+      document.getElementById("spinVietlottBtn").disabled = false;
+      isSpinningGlobal = false;
+    }, 1100);
+  }
+
+  async function startV45Spin() {
+    if (isSpinningGlobal) return;
+    if (v45Nums.length < 6) {
+      setStatus("⚠️ Vui lòng chọn đủ 6 số Mega 6/45!", "#f43f5e");
+      return;
+    }
+    const ok = await executeBetOnChain(currentTicketPrice, "Mega645");
+    if (!ok) return;
+
+    isSpinningGlobal = true;
+    document.getElementById("spinV45Btn").disabled = true;
+    startSpinMusic();
+
+    setTimeout(async () => {
+      stopSpinMusic();
+      const win = [];
+      while (win.length < 6) {
+        const r = Math.floor(Math.random() * 45) + 1;
+        const s = r < 10 ? "0" + r : "" + r;
+        if (!win.includes(s)) win.push(s);
+      }
+      const matches = v45Nums.filter(x => win.includes(x)).length;
+      for (let i = 0; i < 6; i++) {
+        const b = document.getElementById(`v45ball-${i}`);
+        b.textContent = win[i];
+        b.className = v45Nums.includes(win[i]) ? "v-ball matched" : "v-ball active";
+      }
+      const mult = matches === 6 ? 500 : matches === 5 ? 50 : matches === 4 ? 5 : matches === 3 ? 1 : 0;
+      const winAmt = Number((currentTicketPrice * mult).toFixed(4));
+      recordGameStats("Mega 6/45", currentTicketPrice, winAmt);
+
+      if (winAmt > 0) await executePayoutOnChain(winAmt, "Mega645");
+      else setStatus(`😢 Mega 6/45 trùng ${matches}/6 số (cần từ 3 số để nhận giải).`, "#f43f5e");
+
+      document.getElementById("spinV45Btn").disabled = false;
+      isSpinningGlobal = false;
+    }, 1100);
+  }
+
+  // =========================================================================
+  // GAME 6: XSKT
+  // =========================================================================
+  function randomXskt() {
+    let s = "";
+    for (let i = 0; i < 6; i++) s += Math.floor(Math.random() * 10);
+    document.getElementById("xsktInput").value = s;
+  }
+
+  async function startXsktSpin() {
+    if (isSpinningGlobal) return;
+    const ticket = document.getElementById("xsktInput").value.trim();
+    if (ticket.length !== 6) {
+      setStatus("⚠️ Vé XSKT phải gồm đủ 6 chữ số!", "#f43f5e");
+      return;
+    }
+    const ok = await executeBetOnChain(currentTicketPrice, "XSKT");
+    if (!ok) return;
+
+    isSpinningGlobal = true;
+    document.getElementById("spinXsktBtn").disabled = true;
+    document.getElementById("xsktTable").style.display = "table";
+    startSpinMusic();
+
+    const randDigits = len => Array.from({ length: len }, () => Math.floor(Math.random() * 10)).join("");
+    setTimeout(async () => {
+      stopSpinMusic();
+      const db = randDigits(6);
+      const g8 = randDigits(2);
+      document.getElementById("xsktDB").textContent = db;
+      document.getElementById("xsktG1").textContent = randDigits(5);
+      document.getElementById("xsktG2").textContent = randDigits(5);
+      document.getElementById("xsktG3").textContent = randDigits(5);
+      document.getElementById("xsktG4").textContent = randDigits(5);
+      document.getElementById("xsktG5").textContent = randDigits(4);
+      document.getElementById("xsktG6").textContent = randDigits(4);
+      document.getElementById("xsktG7").textContent = randDigits(3);
+      document.getElementById("xsktG8").textContent = g8;
+
+      const mult = ticket === db ? 1000 : ticket.slice(-4) === db.slice(-4) ? 50 : ticket.slice(-2) === g8 ? 10 : 0;
+      const winAmt = Number((currentTicketPrice * mult).toFixed(4));
+      recordGameStats("XSKT", currentTicketPrice, winAmt);
+
+      if (winAmt > 0) await executePayoutOnChain(winAmt, "XSKT");
+      else setStatus(`😢 Vé ${ticket} chưa trùng giải ĐB (${db}) hay G8 (${g8}).`, "#f43f5e");
+
+      document.getElementById("spinXsktBtn").disabled = false;
+      isSpinningGlobal = false;
+    }, 1000);
+  }
+
+  // =========================================================================
+  // GAME 7: PIKACHU (28 Ô = 14 CẶP)
+  // =========================================================================
+  const PK_ICONS = ["⚡", "🦊", "🐼", "🐸", "🐙", "🦄", "🐯", "🦁", "🐨", "🐶", "🐱", "🐵", "🐧", "🦀"];
+  let pkData = [];
+  let pkSel = null;
+  let pkTimer = null;
+  let pkTime = 60;
+  let pkActive = false;
+
+  async function startPikachuGame() {
+    if (pkActive) return;
+    const ok = await executeBetOnChain(currentTicketPrice, "Pikachu");
+    if (!ok) return;
+
+    document.getElementById("startPkBtn").disabled = true;
+    pkActive = true;
+    pkTime = 60;
+    pkSel = null;
+    document.getElementById("pkTimer").textContent = pkTime;
+
+    const pool = [];
+    PK_ICONS.forEach(ic => pool.push(ic, ic));
+    pkData = pool.sort(() => Math.random() - 0.5);
+    renderPkGrid();
+
+    clearInterval(pkTimer);
+    pkTimer = setInterval(() => {
+      pkTime--;
+      document.getElementById("pkTimer").textContent = pkTime;
+      if (pkTime <= 0) endPikachu(false);
+    }, 1000);
+  }
+
+  function renderPkGrid() {
+    const g = document.getElementById("pkGrid");
+    g.innerHTML = pkData.map((ic, idx) => `
+      <div class="pk-cell ${ic === "" ? "empty" : ""} ${pkSel === idx ? "selected" : ""}" onclick="onPkCell(${idx})">${ic}</div>
+    `).join("");
+    const rem = pkData.filter(x => x !== "").length / 2;
+    document.getElementById("pkLeft").textContent = rem;
+  }
+
+  function onPkCell(idx) {
+    if (!pkActive || !pkData[idx]) return;
+    playTone(640, 0.04);
+    if (pkSel === null) {
+      pkSel = idx;
+      renderPkGrid();
+    } else if (pkSel === idx) {
+      pkSel = null;
+      renderPkGrid();
+    } else if (pkData[pkSel] === pkData[idx]) {
+      pkData[pkSel] = "";
+      pkData[idx] = "";
+      pkSel = null;
+      renderPkGrid();
+      if (pkData.every(x => x === "")) endPikachu(true);
+    } else {
+      pkSel = idx;
+      renderPkGrid();
+    }
+  }
+
+  function pkHint() {
+    if (!pkActive) return;
+    for (let i = 0; i < pkData.length; i++) {
+      if (!pkData[i]) continue;
+      for (let j = i + 1; j < pkData.length; j++) {
+        if (pkData[i] === pkData[j]) {
+          const cells = document.querySelectorAll("#pkGrid .pk-cell");
+          cells[i].classList.add("hint");
+          cells[j].classList.add("hint");
+          setTimeout(() => {
+            cells[i].classList.remove("hint");
+            cells[j].classList.remove("hint");
+          }, 750);
+          return;
+        }
+      }
+    }
+  }
+
+  function pkShuffle() {
+    if (!pkActive) return;
+    pkSel = null;
+    const active = pkData.filter(x => x !== "").sort(() => Math.random() - 0.5);
+    let p = 0;
+    pkData = pkData.map(x => x !== "" ? active[p++] : "");
+    renderPkGrid();
+  }
+
+  async function endPikachu(won) {
+    clearInterval(pkTimer);
+    pkTimer = null;
+    pkActive = false;
+    pkSel = null;
+    document.getElementById("startPkBtn").disabled = false;
+    const winAmt = won ? Number((currentTicketPrice * 3).toFixed(4)) : 0;
+    recordGameStats("Pikachu", currentTicketPrice, winAmt);
+    if (won) await executePayoutOnChain(winAmt, "Pikachu");
+    else setStatus("😢 Hết 60s Pikachu! Thử lại ván mới nhé.", "#f43f5e");
+  }
+
+  // =========================================================================
+  // GAME 8: XẾP GẠCH (TETRIS)
+  // =========================================================================
+  const T_ROWS = 20;
+  const T_COLS = 10;
+  const T_SHAPES = [
+    [[1, 1, 1, 1]],
+    [[1, 1], [1, 1]],
+    [[0, 1, 0], [1, 1, 1]],
+    [[1, 0, 0], [1, 1, 1]],
+    [[0, 0, 1], [1, 1, 1]],
+    [[0, 1, 1], [1, 1, 0]],
+    [[1, 1, 0], [0, 1, 1]]
+  ];
+  let tetrisGrid = Array.from({ length: T_ROWS }, () => Array(T_COLS).fill(0));
+  let tetrisActive = false;
+  let tetrisTimer = null;
+  let tetrisScore = 0;
+  let tetrisLines = 0;
+  let curPiece = null;
+  let curX = 3;
+  let curY = 0;
+
+  async function startTetrisGame() {
+    if (tetrisActive) return;
+    const ok = await executeBetOnChain(currentTicketPrice, "Tetris");
+    if (!ok) return;
+
+    document.getElementById("startTetrisBtn").disabled = true;
+    tetrisActive = true;
+    tetrisScore = 0;
+    tetrisLines = 0;
+    document.getElementById("tetrisScore").textContent = "0";
+    document.getElementById("tetrisLines").textContent = "0";
+    tetrisGrid = Array.from({ length: T_ROWS }, () => Array(T_COLS).fill(0));
+    spawnTetris();
+    renderTetris();
+
+    clearInterval(tetrisTimer);
+    tetrisTimer = setInterval(tetrisStepDown, 700);
+  }
+
+  function spawnTetris() {
+    curPiece = T_SHAPES[Math.floor(Math.random() * T_SHAPES.length)];
+    curX = 3;
+    curY = 0;
+    if (tetrisCollide(curX, curY, curPiece)) endTetris();
+  }
+
+  function tetrisCollide(nx, ny, shape) {
+    for (let r = 0; r < shape.length; r++) {
+      for (let c = 0; c < shape[r].length; c++) {
+        if (!shape[r][c]) continue;
+        const x = nx + c;
+        const y = ny + r;
+        if (x < 0 || x >= T_COLS || y >= T_ROWS) return true;
+        if (y >= 0 && tetrisGrid[y][x]) return true;
+      }
+    }
+    return false;
+  }
+
+  function tetrisMerge() {
+    curPiece.forEach((row, r) => {
+      row.forEach((v, c) => {
+        if (v && curY + r >= 0) tetrisGrid[curY + r][curX + c] = 1;
+      });
+    });
+  }
+
+  function tetrisClearLines() {
+    let cleared = 0;
+    for (let r = T_ROWS - 1; r >= 0; r--) {
+      if (tetrisGrid[r].every(v => v === 1)) {
+        tetrisGrid.splice(r, 1);
+        tetrisGrid.unshift(Array(T_COLS).fill(0));
+        cleared++;
+        r++;
+      }
+    }
+    if (cleared > 0) {
+      tetrisLines += cleared;
+      tetrisScore += cleared * 100;
+      document.getElementById("tetrisScore").textContent = tetrisScore;
+      document.getElementById("tetrisLines").textContent = tetrisLines;
+    }
+  }
+
+  function tetrisMove(dx) {
+    if (!tetrisActive) return;
+    if (!tetrisCollide(curX + dx, curY, curPiece)) {
+      curX += dx;
+      renderTetris();
+    }
+  }
+
+  function tetrisRotate() {
+    if (!tetrisActive) return;
+    const rot = curPiece[0].map((_, i) => curPiece.map(r => r[i])).reverse();
+    if (!tetrisCollide(curX, curY, rot)) {
+      curPiece = rot;
+      renderTetris();
+    }
+  }
+
+  function tetrisStepDown() {
+    if (!tetrisActive) return;
+    if (!tetrisCollide(curX, curY + 1, curPiece)) {
+      curY++;
+    } else {
+      tetrisMerge();
+      tetrisClearLines();
+      if (tetrisActive) spawnTetris();
+    }
+    if (tetrisActive) renderTetris();
+  }
+
+  function tetrisDrop() {
+    if (!tetrisActive) return;
+    while (!tetrisCollide(curX, curY + 1, curPiece)) curY++;
+    tetrisStepDown();
+  }
+
+  function renderTetris() {
+    const view = tetrisGrid.map(r => [...r]);
+    if (curPiece) {
+      curPiece.forEach((row, r) => {
+        row.forEach((v, c) => {
+          if (v && curY + r >= 0 && curY + r < T_ROWS && curX + c >= 0 && curX + c < T_COLS) {
+            view[curY + r][curX + c] = 1;
+          }
+        });
+      });
+    }
+    document.getElementById("tetrisBoard").innerHTML = view.flat()
+      .map(v => `<div class="tetris-cell ${v ? "filled" : ""}"></div>`)
+      .join("");
+  }
+
+  async function endTetris() {
+    clearInterval(tetrisTimer);
+    tetrisTimer = null;
+    tetrisActive = false;
+    document.getElementById("startTetrisBtn").disabled = false;
+    const winAmt = tetrisLines >= 2 ? Number((currentTicketPrice * tetrisLines).toFixed(4)) : 0;
+    recordGameStats("Xếp Gạch", currentTicketPrice, winAmt);
+    if (winAmt > 0) await executePayoutOnChain(winAmt, "Tetris");
+    else setStatus(`😢 Xếp Gạch kết thúc (${tetrisLines} hàng — cần từ 2 hàng để nhận thưởng).`, "#f43f5e");
+  }
+
+  // =========================================================================
+  // GAME 9: LẬT HÌNH TRÍ NHỚ
+  // =========================================================================
+  const MEM_ICONS = ["🍎", "🍌", "🍉", "🍇", "🍓", "🍒", "🍍", "🥝"];
+  let memTimer = null;
+  let memTime = 60;
+  let memActive = false;
+  let memFirst = null;
+  let memLock = false;
+
+  async function startMemoryGame() {
+    if (memActive) return;
+    const ok = await executeBetOnChain(currentTicketPrice, "Memory");
+    if (!ok) return;
+
+    document.getElementById("startMemoryBtn").disabled = true;
+    memActive = true;
+    memTime = 60;
+    memFirst = null;
+    memLock = false;
+    document.getElementById("memoryTimer").textContent = memTime;
+    document.getElementById("memoryLeft").textContent = "8";
+
+    const deck = [...MEM_ICONS, ...MEM_ICONS].sort(() => Math.random() - 0.5);
+    const g = document.getElementById("memoryGrid");
+    g.innerHTML = "";
+
+    deck.forEach(ic => {
+      const card = document.createElement("div");
+      card.className = "memory-card";
+      card.textContent = "❓";
+      card.onclick = () => {
+        if (!memActive || memLock || card.classList.contains("flipped") || card.classList.contains("matched")) return;
+        playTone(620, 0.04);
+        card.classList.add("flipped");
+        card.textContent = ic;
+
+        if (!memFirst) {
+          memFirst = { el: card, ic };
+        } else {
+          const prev = memFirst;
+          memFirst = null;
+          if (prev.ic === ic) {
+            prev.el.classList.add("matched");
+            card.classList.add("matched");
+            const left = document.querySelectorAll("#memoryGrid .memory-card:not(.matched)").length / 2;
+            document.getElementById("memoryLeft").textContent = left;
+            if (left === 0) endMemory(true);
+          } else {
+            memLock = true;
+            setTimeout(() => {
+              prev.el.classList.remove("flipped");
+              prev.el.textContent = "❓";
+              card.classList.remove("flipped");
+              card.textContent = "❓";
+              memLock = false;
+            }, 550);
+          }
+        }
+      };
+      g.appendChild(card);
+    });
+
+    clearInterval(memTimer);
+    memTimer = setInterval(() => {
+      memTime--;
+      document.getElementById("memoryTimer").textContent = memTime;
+      if (memTime <= 0) endMemory(false);
+    }, 1000);
+  }
+
+  async function endMemory(won) {
+    clearInterval(memTimer);
+    memTimer = null;
+    memActive = false;
+    document.getElementById("startMemoryBtn").disabled = false;
+    const winAmt = won ? Number((currentTicketPrice * 3).toFixed(4)) : 0;
+    recordGameStats("Lật Hình", currentTicketPrice, winAmt);
+    if (won) await executePayoutOnChain(winAmt, "Memory");
+    else setStatus("😢 Hết 60s Lật Hình! Thử lại nhé.", "#f43f5e");
+  }
+
+  // =========================================================================
+  // GAME 10: XIN XĂM
+  // =========================================================================
+  async function startXinXam() {
+    if (isSpinningGlobal) return;
+    const ok = await executeBetOnChain(currentTicketPrice, "XinXam");
+    if (!ok) return;
+
+    isSpinningGlobal = true;
+    document.getElementById("xinXamBtn").disabled = true;
+    const icon = document.getElementById("bambooIcon");
+    icon.classList.add("shaking");
+    startSpinMusic();
+
+    setTimeout(async () => {
+      stopSpinMusic();
+      icon.classList.remove("shaking");
+      const num = Math.floor(Math.random() * 500) + 1;
+      document.getElementById("xamBadge").textContent = `#${num}`;
+      document.getElementById("xamBadge").style.display = "block";
+      document.getElementById("xamResultCard").style.display = "block";
+      document.getElementById("xamTitleText").textContent = `🎋 Linh Xăm Thượng Cát Số ${num}`;
+      document.getElementById("xamPoemText").textContent = `"Thuận buồm xuôi gió vạn dặm hanh thông — Lộc tài gõ cửa"`;
+      document.getElementById("xamAdviceText").textContent = `Chúc mừng bạn rút quẻ đại cát, nhận lộc 1.5x giá vé CORE!`;
+
+      const winAmt = Number((currentTicketPrice * 1.5).toFixed(4));
+      recordGameStats("Xin Xăm", currentTicketPrice, winAmt);
+      await executePayoutOnChain(winAmt, "XinXam");
+
+      document.getElementById("xinXamBtn").disabled = false;
+      isSpinningGlobal = false;
+    }, 1100);
+  }
+
+  // =========================================================================
+  // GAME 11: VÒNG QUAY BÀN TRÒN
+  // =========================================================================
+  const WHEEL_SLICES = [
+    { mult: 0.1, color: "#475569" },
+    { mult: 1.5, color: "#db2777" },
+    { mult: 0.1, color: "#ea580c" },
+    { mult: 10, color: "#10b981" },
+    { mult: 0.1, color: "#0284c7" },
+    { mult: 3, color: "#9333ea" },
+    { mult: 0.1, color: "#e11d48" },
+    { mult: 50, color: "#eab308" },
+    { mult: 0.5, color: "#6366f1" },
+    { mult: 2, color: "#14b8a6" }
+  ];
+  let wheelRotation = 0;
+
+  function drawWheel() {
+    const canvas = document.getElementById("wheelCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const r = canvas.width / 2;
+    const arc = (2 * Math.PI) / WHEEL_SLICES.length;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(r, r);
+
+    WHEEL_SLICES.forEach((s, i) => {
+      const start = i * arc - Math.PI / 2 - arc / 2;
+      const end = start + arc;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, r, start, end);
+      ctx.fillStyle = s.color;
+      ctx.fill();
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.rotate(start + arc / 2);
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText(`${s.mult}x`, r - 16, 0);
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  async function spinWheelGame() {
+    if (isSpinningGlobal) return;
+    const ok = await executeBetOnChain(currentTicketPrice, "VongQuay");
+    if (!ok) return;
+
+    isSpinningGlobal = true;
+    document.getElementById("spinWheelBtn").disabled = true;
+    startSpinMusic();
+
+    const winIdx = Math.floor(Math.random() * WHEEL_SLICES.length);
+    const degPer = 360 / WHEEL_SLICES.length;
+    const targetDeg = winIdx * degPer;
+    const base = wheelRotation + (360 - (wheelRotation % 360));
+    wheelRotation = base + 6 * 360 - targetDeg;
+
+    const canvas = document.getElementById("wheelCanvas");
+    canvas.style.transition = "transform 3.6s cubic-bezier(0.15, 0.85, 0.15, 1)";
+    canvas.style.transform = `rotate(${wheelRotation}deg)`;
+
+    setTimeout(async () => {
+      stopSpinMusic();
+      const mult = WHEEL_SLICES[winIdx].mult;
+      const winAmt = Number((currentTicketPrice * mult).toFixed(4));
+      recordGameStats("Vòng Quay", currentTicketPrice, winAmt);
+      await executePayoutOnChain(winAmt, "VongQuay");
+
+      document.getElementById("spinWheelBtn").disabled = false;
+      isSpinningGlobal = false;
+    }, 3700);
+  }
+
+  // =========================================================================
+  // KHỞI TẠO TOÀN BỘ ỨNG DỤNG
+  // =========================================================================
+  window.addEventListener("DOMContentLoaded", () => {
+    updateClock();
+    initBulbRing();
+    initBaucuaGrid();
+    initDeGrid();
+    initLottoGrid("vietlottGrid", 55, "v55", v55Nums, "vCount");
+    initLottoGrid("v45Grid", 45, "v45", v45Nums, "v45Count");
+    renderTetris();
+    drawWheel();
+    updateAllTierTexts();
+    refreshBalances();
+    refreshCashbackUI();
+    loadYoutubeMissionUI();
+  });
+</script>
+</body>
+</html>
